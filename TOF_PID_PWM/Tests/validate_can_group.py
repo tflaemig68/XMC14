@@ -17,7 +17,7 @@ for file in ['main.c','Libraries/PID.c']:
     subprocess.run(base+['-fsyntax-only',str(root/file)],check=True)
 with tempfile.TemporaryDirectory(prefix='can-group-test-') as tmp:
     output=Path(tmp)/'can-group.elf'
-    subprocess.run(base+['-O1','-ffunction-sections','-fdata-sections','-nostdlib',str(root/'Tests/can_group_test.c'),str(root/'Libraries/PID.c'),'-lgcc','-Wl,--gc-sections,-e,can_group_test,-Ttext=0x10000,-Tdata=0x20000000','-o',str(output)],check=True)
+    subprocess.run(base+['-O1','-ffunction-sections','-fdata-sections','-nostdlib',str(root/'Tests/can_group_test.c'),str(root/'Libraries/PID.c'),str(root/'Libraries/UART/UARTprotocol.c'),'-lgcc','-Wl,--gc-sections,-e,can_group_test,-Ttext=0x10000,-Tdata=0x20000000','-o',str(output)],check=True)
     cpu=Uc(UC_ARCH_ARM,UC_MODE_THUMB|UC_MODE_MCLASS)
     cpu.mem_map(0x10000,0x20000); cpu.mem_map(0x20000000,0x10000)
     with output.open('rb') as f:
@@ -28,4 +28,4 @@ with tempfile.TemporaryDirectory(prefix='can-group-test-') as tmp:
     cpu.emu_start(entry|1,0x2F000,count=20000000)
     assert cpu.reg_read(UC_ARM_REG_PC)==0x2F000, 'Emulation timeout'
     assert cpu.reg_read(UC_ARM_REG_R0)==0, f'C assertion line {cpu.reg_read(UC_ARM_REG_R0)}'
-print('PASS CAN groups: no TX before group, IDs 0x101/0x120, payload/counter/BUSY, source switch, group change, DLC/ID/range validation')
+print('PASS CAN groups: no TX before group, IDs 0x101/0x120, payload/counter/BUSY, source/group/parameter changes preserve I, KI=0 immediate reset, hold/resume, KP edits through actual UART bytes/CRC and PIDrun, DLC/ID/range validation')

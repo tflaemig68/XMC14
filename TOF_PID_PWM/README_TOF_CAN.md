@@ -4,7 +4,7 @@
 > Projekt TOF_PID_PWM: Die hier beschriebene lineare PWM-Kennlinie ist durch
 > den PID-Hoehenregler ersetzt. Aktuelle Regelung und Startverhalten: [README_PID.md](README_PID.md).
 
-# TOF_CAN ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ TOF-Messwert auf Classic CAN
+# TOF_CAN ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ TOF-Messwert auf Classic CAN
 
 Eigenstaendiges DAVE4-Projekt fuer KIT_XMC14_2Go / XMC1404-Q040x0200,
 kopiert aus TOF. Die CANlib stammt aus CAN_RX und wurde nur in diesem neuen
@@ -14,7 +14,7 @@ Die Details zu Sensor, I2C und PWM stehen in README_TOF.md.
 
 ## Projekt in DAVE4 verwenden
 
-1. File ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Import ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ General ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ Existing Projects into Workspace.
+1. File ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ Import ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ General ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â‚¬Å¾Ã‚Â¢ Existing Projects into Workspace.
 2. D:/GITHUB/XMC14/TOF_CAN als Root Directory auswaehlen.
 3. TOF_CAN importieren; bei bestehendem Verzeichnis keine weitere Kopie anlegen.
 4. Als aktives Projekt setzen und Build Project ausfuehren.
@@ -61,7 +61,7 @@ Der bisherige 4-Bit-Zaehler (0..15) bleibt im ersten Byte erhalten.
 | 2 | data[1] | PWM als int8_t, ganze Prozent (aktuell 0..100) |
 | 3 | data[2] | Hoehe uint16_t, niederwertiges Byte |
 | 4 | data[3] | Hoehe uint16_t, hoeherwertiges Byte |
-| 5ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“8 | data[4..7] | Reserviert, 0 |
+| 5ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ8 | data[4..7] | Reserviert, 0 |
 
 Hoehe bezeichnet den geglaetteten TOF-Abstand in mm. Little Endian / Intel,
 Startbit 16, Laenge 16, unsigned, Faktor 1, Offset 0. PWM: Startbit 8,
@@ -154,14 +154,12 @@ vor. Das Prinzip der wandernden, spaltenweise geloeschten Schreibposition wurde
 fuer das monochrome SSD1306 neu umgesetzt. Die unveraenderte STM32/TFT-Vorlage
 ist in Debug und Release vom DAVE-Build ausgeschlossen.
 
-Bei einem erfolgreich gelesenen **Rohabstand unter 300 mm** schaltet main.c
-auf die Grafik. Jeder neue Rohwert erzeugt genau einen Punkt und rueckt die
-Schreibposition um ein Pixel vor. Ab 300 mm, bei Reichweitenfehler oder bei
-Lesefehler kehrt die Anzeige zur Textansicht zurueck. Ein Lesefehler zeigt
-wieder die Fehlermeldung. Es gibt keine Hysterese: Schwankungen um 300 mm
-koennen zwischen den Ansichten wechseln. TOF_SCOPE_LIMIT_MM legt die Grenze
-und die obere Y-Skala fest. CAN und PWM nutzen weiterhin den gleitenden
-Mittelwert; die Grafik zeigt bewusst den ungefilterten Verlauf.
+Bei gueltiger Messung und einer Abweichung von hoechstens 10 mm zwischen
+Sollwert und geglaettetem Istwert schaltet main.c zur Grafik. Die Grenzen
++10 und -10 mm sind eingeschlossen. Bei groesserer Abweichung oder Fehlern
+erscheint wieder die Textansicht. Die Grafik zeigt weiterhin Rohwerte.
+Die letzte Zeile enthaelt dauerhaft die Firmwareversion; im Oszimodus
+folgen Messintervall und Y-Maximum rechts daneben.
 
 - Y: 0 mm unten, 300 mm oben; Werte der allgemeinen GUI-Funktion oberhalb
   ihrer Skala werden begrenzt. Das Hauptprogramm zeichnet keine Fehlerwerte.
@@ -171,7 +169,7 @@ Mittelwert; die Grafik zeigt bewusst den ungefilterten Verlauf.
   blockierende I2C-Transfers und Ansichtswechsel verlaengern die Intervalle.
 - OLED-Seiten 2 bis 6 bilden die 128 x 40 Pixel grosse Grafik; Seiten 0/1 zeigen
   dauerhaft TOF_PID_PWM mit zweistelliger Gruppe (00 bis zum ersten Empfang),
-  Seite 7 die Bedeutung der Zeitachse. Es gibt drei Rasterlinien.
+  Seite 7 die Firmwareversion mit Messintervall und Y-Maximum. Es gibt drei Rasterlinien.
 - Die naechste Spalte ist gestrichelt markiert und bereits geloescht.
   Alte Spalten rechts davon bleiben bis zum Ueberschreiben erhalten; dies
   ist ein wiederholter Durchlauf, kein nach links geschobener Bildpuffer.

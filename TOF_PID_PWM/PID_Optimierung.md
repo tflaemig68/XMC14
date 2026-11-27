@@ -17,9 +17,15 @@ Diese Einheiten sind in PID.h dokumentiert. Im Debugger muss ISUM deshalb
 nicht nochmals mit KI multipliziert werden. Bei KI=0 wird ISUM auf 0 gesetzt.
 
 Bei Sollwertwechseln bleibt I erhalten, D wird wie zuvor neu gestartet.
-Verstaerkungswechsel erfordern PIDclear, wie in TOF_UARTApply umgesetzt:
-Ein gespeicherter gewichteter Zustand darf sonst nicht mit einem neuen
-KI/KD verwechselt werden. Gruppen-/Quellen-/Fehlerresets bleiben erhalten.
+Seit 27.11.2026 bleibt der I-Stellwert bei allen Parameterwechseln erhalten.
+KI ungleich 0 aendert nur den kuenftigen I-Zuwachs; der bisherige Prozentwert
+wird nicht umskaliert. Nur KI=0 loescht ISUM sofort bei der UART-Uebernahme.
+D wird bei Parameterwechsel neu gestartet. Gruppen-/Quellenwechsel und
+Regelpausen halten den I-Wert ohne weitere Integration. Die PWM-Abschaltung
+bei fehlender Messung oder fehlender CAN-Anfangsvorgabe bleibt erhalten.
+Programmstart initialisiert I. Seit der Nachpruefung am 27.11.2026 halten
+verwerfbare Rechenfehler einen endlichen I-Wert; nur ein beschaedigtes I
+(NaN/Unendlich) wird verworfen. Details siehe README_PID.md.
 
 Anti-Windup ist weiterhin bedingte Integration: Ein neuer I-Schritt, der den
 Gesamtausgang weiter ueber 100 oder unter 0 treiben wuerde, wird verworfen.
@@ -54,6 +60,9 @@ Die bestehenden PID-Rechentests und UART-/CAN-Sollwerttests bestehen ebenfalls,
 insbesondere der zuvor korrigierte Integratorerhalt bei laufendem Profil.
 
 ## Instruktionsvergleich
+
+Historische Vergleichsmessung des Optimierungsstands vom 30.10.2026.
+Die am 27.11.2026 ergaenzte Fehlerdiagnose ist in diesen Zahlen nicht enthalten.
 
 Tests/benchmark_pid.py baut mit DAVE GCC 4.9, Cortex-M0, -Os wie im Projekt.
 Pro Fall werden Initialisierung plus 100 Regelschritte im Unicorn-Emulator

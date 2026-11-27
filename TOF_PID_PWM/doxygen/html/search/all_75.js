@@ -1,6 +1,7 @@
 var searchData=
 [
   ['uart_5fgroup',['UART_Group',['../main_8c.html#a8bae3146329fe0876d4af0908badf62a',1,'main.c']]],
+  ['uart_5fki_5fzero_5fcount',['uart_ki_zero_count',['../main_8c.html#a7ea8ed75fd15857fd3efa534bb159621',1,'main.c']]],
   ['uart_5fsetpoint_5fcount',['uart_setpoint_count',['../main_8c.html#a8d6fe4fbc6db65edf2761aca2aa98c32',1,'main.c']]],
   ['uart_5fsetpoint_5fdefault_5fmm',['UART_SETPOINT_DEFAULT_MM',['../_u_a_r_tprotocol_8h.html#a0e22ef2546641ddecd6d8b94d7f3bfb6',1,'UARTprotocol.h']]],
   ['uart_5fsetpoint_5fmax_5fmm',['UART_SETPOINT_MAX_MM',['../_u_a_r_tprotocol_8h.html#a812094af83b2a8f66942ccdb6887451c',1,'UARTprotocol.h']]],

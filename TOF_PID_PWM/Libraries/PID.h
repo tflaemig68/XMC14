@@ -7,11 +7,21 @@
 #define PID_H
 #include <stdbool.h>
 #include <stdint.h>
+/** @brief Diagnose eines Regelschritts; keine UART-Protokollaenderung. */
+typedef enum {
+    PID_STATUS_OK=0, /**< Gueltiger Regelschritt. */
+    PID_STATUS_INVALID_INPUT, /**< Regelfehler NaN oder Unendlich. */
+    PID_STATUS_INVALID_PARAMETERS, /**< Ungueltige Zeit, Grenzen oder Koeffizienten. */
+    PID_STATUS_NUMERIC_ERROR, /**< Neuer I-/P-/D-Wert ist nicht endlich. */
+    PID_STATUS_INVALID_INTEGRAL /**< Gespeicherter I-Wert selbst ist beschaedigt. */
+} PID_STATUS_t;
 /** @brief Parameter und Gedaechtnis eines einzelnen Reglers.
  * @details Positive Verstaerkungen: positiver Fehler erhoeht den Ausgang.
  * TA ist in Sekunden; KI und KD beziehen sich ebenfalls auf Sekunden.
- * Vor Benutzung PIDinit aufrufen. Nach Verstaerkungswechsel PIDclear aufrufen,
- * wie in main vorgesehen: I und D speichern bereits gewichtete Stellwerte.
+ * Vor Benutzung PIDinit aufrufen. I und D speichern gewichtete Stellwerte.
+ * Bei Verstaerkungswechsel PIDresetDerivative aufrufen: ISUM behaelt seinen
+ * bisherigen Stellwert, neues KI beeinflusst nur folgende I-Zuwachsschritte.
+ * KI=0 loescht ISUM in PIDrun; main uebernimmt den Reset schon beim UART-Empfang.
  * Bei reinem TA-Wechsel bleibt das Integral korrekt erhalten. Cachefelder
  * werden nur von der Bibliothek geschrieben. Keine Struktur seriell senden.
  */
@@ -34,6 +44,9 @@ typedef struct {
     uint32_t cached_kd; /**< Bitmuster des zuletzt verwendeten KD. */
     uint32_t cached_filter; /**< Bitmuster der letzten Filterzeit. */
     bool coefficients_valid; /**< Cache ist initialisiert und geprueft. */
+    PID_STATUS_t status; /**< Ergebnis des letzten Regelschritts. */
+    PID_STATUS_t last_fault; /**< Letzte Fehlerursache, bleibt nach Erholung erhalten. */
+    uint32_t fault_count; /**< Seit PIDinit erkannte fehlerhafte Regelschritte. */
     bool started; /**< Erst nach dem ersten gueltigen Schritt true. */
 } PIDContr_t;
 /** @brief Loescht Integral und D-Gedaechtnis, behaelt die Parameter.
@@ -58,6 +71,10 @@ void PIDinit(PIDContr_t *pid, float kp, float ki, float kd, float ta);
  * @param[in,out] pid Reglerzustand und Parameter.
  * @param[in] difference Regelfehler in Eingangseinheiten, hier mm.
  * @return Stellwert innerhalb minimum..maximum; bei ungueltigen Zahlen 0.
+ * @note Bei Fehlern bleibt ein endlicher ISUM erhalten. Nur ein bereits
+ * unendlicher/NaN-I-Zustand muss verworfen werden. status, last_fault und
+ * fault_count machen dies im Debugger unterscheidbar. PIDclear bleibt ein
+ * ausdruecklicher Vollreset; PIDrun ruft ihn nicht mehr als Fehlerreaktion auf.
  * @details KI*TA, KD/TA und der D-Filterkoeffizient werden nur bei Aenderung
  * neu berechnet. Bei unveraenderten Parametern ist der Regelschritt divisionsfrei;
  * bei KD=0 entfaellt auch die D-Berechnung. Reale TA-Aenderungen werden erkannt.

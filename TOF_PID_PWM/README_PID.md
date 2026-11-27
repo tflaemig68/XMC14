@@ -12,7 +12,8 @@ mit hoeherer PWM zu. Deshalb gilt Fehler = Sollwert - Istwert.
 TOF_Setpoint_mm in main.c ist der Sollwert; Startwert 300 mm, ueber das
 UART-Parameterprotokoll im Bereich 0..300 mm einstellbar.
 Die UART- und CAN-Datenformate bleiben erhalten. Die Textansicht zeigt
-Sollwert und PWM. Unter 300 mm bleibt die vorhandene Oszilloskopansicht aktiv.
+Sollwert und PWM. Die Oszilloskopansicht erscheint nur bei gueltigen Daten
+und hoechstens 10 mm Abweichung zwischen Sollwert und geglaettetem Istwert.
 
 In main.c: HEIGHT_PID_KP=0.333333 Prozent/mm, KI=0.1 Prozent/(mm*s),
 KD=0.02 Prozent*s/mm. Dies sind ungetestete Startparameter, keine am Aufbau
@@ -32,7 +33,8 @@ wird zur Vermeidung eines Sollwertsprung-Impulses geloescht.
 CAN und UART melden den auf ganze Prozent gerundeten PWM-Wert.
 
 Bei Sensorfehler, Reichweitenfehler, Messwertalter ab 250 ms oder einer
-Regelpause ueber 500 ms: PWM=0 und Reglerreset. Blockierende Buszugriffe
+Regelpause ueber 500 ms: PWM=0 und Neustart des D-Verlaufs.
+Der I-Stellwert wird dabei gehalten, ohne weitere Integration. Blockierende Buszugriffe
 koennen die Reaktionszeit verlaengern; dies ist keine Hardwareabschaltung.
 DAVE ist weiterhin auf 50 Prozent Start-PWM konfiguriert. main setzt direkt
 nach erfolgreichem DAVE_Init 0 Prozent. Ein kurzer Startimpuls ist moeglich;
@@ -47,11 +49,62 @@ Ein Test am Board und die Abstimmung der Regelstrecke stehen aus.
 UART kann ausserdem KP/KI/KD mit Aufloesung 0,01 gemeinsam mit Gruppe und
 Sollwert setzen. Gruppe ist nur Kennzeichnung. Siehe UART_Spezifikation.md.
 
-Hinweis zur Reglerkorrektur vom 30.10.2026: Reine Sollwertaenderungen
-ueber UART oder CAN loeschen den I-Anteil nicht mehr. Ein vollstaendiger Reset
-erfolgt weiterhin bei Gruppen-/Quellen-/Verstaerkungsaenderungen sowie
-Messfehlern und den vorhandenen Zeitueberschreitungen.
+Stand 27.11.2026: Alle Parameteraenderungen erhalten den I-Stellwert in Prozent.
+KI=0 setzt ihn sofort auf 0, auch ohne folgenden Regelschritt. Ein neuer KI-Wert
+ungleich 0 beeinflusst nur den kuenftigen I-Zuwachs und skaliert den bisherigen
+Stellwert nicht um. Gruppen-/Quellenwechsel und Regelpausen halten I ebenfalls;
+die PWM-Abschaltung bei fehlenden/ungueltigen Messungen bleibt wirksam.
+Ein verwerfbarer Rechenschritt (ungueltiges KP/TA, Eingang oder neuer
+Rechenueberlauf) setzt nur den Ausgang auf 0 und haelt einen endlichen I-Wert.
+Programmstart, ausdruecklicher PIDclear oder ein bereits beschaedigter
+NaN-/Unendlich-I-Zustand bleiben vollstaendige Initialisierungs-/Schutzresets.
 
 Laufzeitoptimierung und Vergleich: [PID_Optimierung.md](PID_Optimierung.md).
 KI*TA, KD/TA und D-Filterkoeffizient werden zwischengespeichert; bei KD=0
 entfaellt die D-Rechnung. ISUM und derivative sind jetzt direkt Stellwertanteile.
+
+## Nachpruefung von PID.c am 27.11.2026
+
+PIDrun ruft bei ungueltigen Eingaben, Parametern oder neuen Rechenueberlaeufen
+nicht mehr PIDclear auf. PIDrejectStep verwirft nur den aktuellen Schritt,
+setzt die Ausgabe auf 0 und startet D neu. Ein endlicher bisheriger I-Wert
+bleibt erhalten; nach gueltigen Daten wird von diesem Wert aus weitergerechnet.
+KI=0 loescht I vor den Parameter-/Zeitpruefungen. Nur ein gespeichertes ISUM,
+das selbst schon NaN oder Unendlich ist, muss als unbrauchbar auf 0 gesetzt werden.
+
+Direkte gueltige KP-Wechsel konnten im vorliegenden Stand nicht als Reset
+reproduziert werden. Die zuvor noch vorhandenen Fehlerresets sind entfernt.
+Tests bauen I=25 Prozent auf und wechseln KP wiederholt im direkten PID-Aufruf
+und ueber das echte 13-Byte-UART-Telegramm samt CRC-Parser. Der I-Stellwert
+bleibt erhalten. Auch TA=0, KP=NaN, Eingabefehler und Rechenueberlauf werden
+mit gehaltenem I und anschliessender Erholung getestet.
+
+Debuggerdiagnose:
+
+- height_pid.ISUM: I-Stellwert in Prozent, kein erneutes Multiplizieren mit KI.
+- height_pid.status: Ergebnis des letzten PID-Aufrufs.
+- height_pid.last_fault: Letzte Fehlerursache, bleibt nach erfolgreicher Erholung stehen.
+- height_pid.fault_count: Anzahl abgewiesener Schritte seit PIDinit.
+- uart_ki_zero_count: Anzahl angenommener UART-Parametertelegramme mit KI=0.
+
+Statuswerte: 0=OK, 1=ungueltiger Eingang, 2=ungueltige Parameter/Zeit,
+3=neuer Rechenueberlauf, 4=gespeicherter I-Zustand selbst ungueltig.
+Steigt uart_ki_zero_count beim KP-Editieren, hat die PC-Anwendung auch KI=0
+uebertragen. Ein normaler KP-Wechsel bei KI ungleich 0 erhoeht ihn nicht.
+Die UART-Telemetrie uebertraegt weiterhin den gesamten PWM-Stellwert, nicht I
+separat. Ein P-Anteil-/PWM-Sprung beweist daher keinen Integratorreset.
+
+## Firmwareversion und Ansichtswechsel (27.11.2026)
+
+FIRMWARE_VERSION am Beginn der main.c lautet 1.0.0. Die letzte OLED-Zeile
+zeigt dauerhaft V1.0.0, auch waehrend Initialisierung und Oszilloskopausgabe.
+Im Oszimodus folgen rechts daneben Messintervall und Y-Maximum. Der Titel
+mit Gruppe bleibt auf Seiten 0/1, der Plot auf Seiten 2..6 (128 x 40 Pixel).
+Die bisherige Laufzeitanzeige wird durch die Versionszeile ersetzt.
+
+Umschalten zur Grafik erst bei |Soll-Ist| <= 10 mm, inklusive der Grenzen.
+Verwendet wird der geglaettete Regler-Istwert; geplottet bleibt der Rohwert.
+Bei groesserer Abweichung, fehlender CAN-Anfangsvorgabe oder ungueltigen/
+veralteten Messungen geht die Anzeige zur Textansicht zurueck. Kein Latch,
+keine Hysterese. Die Grafikskala bleibt 0..300 mm und begrenzt groessere Rohwerte.
+Die Anzeigeaenderung greift nicht in den I-Anteil ein.

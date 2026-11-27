@@ -8,9 +8,9 @@
   * FROM THE CONTENT OF SUCH FIRMWARE AND/OR THE USE MADE BY CUSTOMERS OF THE
   * CODING INFORMATION CONTAINED HEREIN IN CONNECTION WITH THEIR PRODUCTS.
 ****************************************************************************************************/
+#include <oledfont.h>
 #include "oled.h"
 #include "string.h"
-#include "oledfont.h" 
 #include "gui.h"
 
 /*******************************************************************

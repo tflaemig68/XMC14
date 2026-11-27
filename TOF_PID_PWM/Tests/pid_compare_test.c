@@ -49,6 +49,8 @@ int pid_compare_test(void)
     (void)PIDrun(&new,10.0f);
     CHECK(magnitude(new.ki_ta-0.02f)<0.000001f && new.derivative==0.0f);
     new.TA=1.0e-38f; new.KD=100.0f;
-    CHECK(PIDrun(&new,10.0f)==0.0f && new.ISUM==0.0f);
+    float held=new.ISUM;
+    CHECK(PIDrun(&new,10.0f)==0.0f && new.ISUM==held);
+    CHECK(new.status==PID_STATUS_INVALID_PARAMETERS);
     return 0;
 }

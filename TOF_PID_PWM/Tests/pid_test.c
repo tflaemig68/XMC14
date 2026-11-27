@@ -3,6 +3,7 @@
  */
 #include "Libraries/PID.h"
 #include <math.h>
+#include <float.h>
 #include <stddef.h>
 #define CHECK(x) do { if (!(x)) { return __LINE__; } } while (0)
 static int near(float a, float b) { return a > b - 0.001f && a < b + 0.001f; }
@@ -56,6 +57,42 @@ int pid_test(void)
     PIDresetDerivative(&p);
     CHECK(near(p.ISUM,1.0f));
     CHECK(near(PIDrun(&p,20.0f),3.0f));
+    /* Nonzero KI retuning preserves the weighted I state; KI=0 clears it. */
+    PIDinit(&p,0.0f,0.1f,0.0f,0.05f);
+    p.ISUM=20.0f;
+    p.KI=0.2f;
+    CHECK(near(PIDrun(&p,10.0f),20.1f));
+    p.KI=0.0f;
+    CHECK(near(PIDrun(&p,10.0f),0.0f) && near(p.ISUM,0.0f));
+    p.KI=0.1f;
+    CHECK(near(PIDrun(&p,10.0f),0.05f));
+    /* Direct KP retuning must preserve the built-up I through PIDrun itself. */
+    PIDinit(&p,0.1f,0.1f,0.0f,0.05f);
+    for (unsigned i=0;i<50;++i) { (void)PIDrun(&p,100.0f); }
+    CHECK(near(p.ISUM,25.0f));
+    p.KP=0.8f;
+    CHECK(near(PIDrun(&p,0.0f),25.0f) && near(p.ISUM,25.0f));
+    p.KP=327.67f;
+    CHECK(near(PIDrun(&p,100.0f),100.0f) && near(p.ISUM,25.0f));
+    /* Transient invalid input/time/gain used to clear I inside PID.c. */
+    p.TA=0.0f;
+    CHECK(PIDrun(&p,100.0f)==0.0f && near(p.ISUM,25.0f));
+    CHECK(p.status==PID_STATUS_INVALID_PARAMETERS && p.fault_count==1U);
+    p.TA=0.05f; p.KP=NAN;
+    CHECK(PIDrun(&p,100.0f)==0.0f && near(p.ISUM,25.0f));
+    p.KP=0.8f;
+    CHECK(PIDrun(&p,NAN)==0.0f && near(p.ISUM,25.0f));
+    CHECK(p.last_fault==PID_STATUS_INVALID_INPUT && p.fault_count==3U);
+    CHECK(near(PIDrun(&p,0.0f),25.0f) && p.status==PID_STATUS_OK);
+    CHECK(p.last_fault==PID_STATUS_INVALID_INPUT); /* Sticky fault for debugger. */
+    p.KP=FLT_MAX;
+    CHECK(PIDrun(&p,2.0f)==0.0f && near(p.ISUM,25.0f));
+    CHECK(p.last_fault==PID_STATUS_NUMERIC_ERROR);
+    p.KP=0.1f; p.KI=0.0f; p.TA=0.0f;
+    CHECK(PIDrun(&p,100.0f)==0.0f && p.ISUM==0.0f);
+    p.TA=0.05f; p.KI=0.1f; p.ISUM=NAN;
+    CHECK(PIDrun(&p,10.0f)==0.0f && p.ISUM==0.0f);
+    CHECK(p.last_fault==PID_STATUS_INVALID_INTEGRAL);
     /* Simple positive plant: a constant load needs nonzero steady PWM. */
     PIDinit(&p,0.333333f,0.1f,0.02f,0.1f);
     float height=0.0f;

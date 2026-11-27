@@ -103,82 +103,91 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 <div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;nicht nochmals mit KI multipliziert werden. Bei KI=0 wird ISUM auf 0 gesetzt.</div>
 <div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;</div>
 <div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;Bei Sollwertwechseln bleibt I erhalten, D wird wie zuvor neu gestartet.</div>
-<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;Verstaerkungswechsel erfordern <a class="code" href="_p_i_d_8c.html#a93038bb6188b4f48e211519daa9b6d86" title="Loescht Integral und D-Gedaechtnis, behaelt die Parameter.">PIDclear</a>, wie in <a class="code" href="main_8c.html#abc21299ff6360e8faafe0a82c67def30" title="Uebernimmt einen bereits durch den UART-Parser geprueften Parametersatz.">TOF_UARTApply</a> umgesetzt:</div>
-<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;Ein gespeicherter gewichteter Zustand darf sonst nicht mit einem neuen</div>
-<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;KI/KD verwechselt werden. Gruppen-/Quellen-/Fehlerresets bleiben erhalten.</div>
-<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;</div>
-<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;Anti-Windup ist weiterhin bedingte Integration: Ein neuer I-Schritt, der den</div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;Gesamtausgang weiter ueber 100 oder unter 0 treiben wuerde, wird verworfen.</div>
-<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;Entgegengesetzte Schritte koennen den Integrator wieder abbauen. Der Ausgang</div>
-<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;wird anschliessend begrenzt. Endlichkeitspruefungen sichern Koeffizienten,</div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;Integrator und Ausgang gegen NaN/Unendlich ab. Es wird kein zusaetzlicher,</div>
-<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;willkuerlicher I-Grenzwert eingefuehrt, der das bisherige Verhalten aendern wuerde.</div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;Die IEEE-754-Endlichkeitspruefung und Cachevergleiche verwenden Integer-Bitmuster</div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;statt vieler Software-Float-Vergleiche. Dies setzt den im XMC-ARM-GCC verwendeten</div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;32-Bit-IEEE-754-<span class="keywordtype">float</span> voraus. Es wird kein -ffast-math eingeschaltet.</div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;</div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;Die alternative Rekursion y_k=y_alt+q0*e_k+q1*e_alt+q2*e_alt2 wird nicht</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;verwendet. Sie waere fuer den ungefilterten PID bei konstantem TA mit</div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;q0=KP+KI*TA+KD/TA, q1=-KP-2*KD/TA, q2=KD/TA herleitbar. Variable Zeit,</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;D-Tiefpass und Anti-Windup wuerden eine angepasste Herleitung erfordern.</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;Die vorgesehene Vorberechnung wurde stattdessen in die vorhandene Positionsform</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;uebernommen. Fixed Point wird nicht eingefuehrt.</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;</div>
-<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;## Vergleich mit vorherigem Code</div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;</div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;Tests/pid_reference.c bewahrt die Rechenfassung unmittelbar vor Optimierung</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;als Testreferenz. Sie wird durch den Tests-Quellausschluss nicht in die Firmware</div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;gelinkt. Tests/validate_pid_compare.py vergleicht 8000 Schritte: P/PI/PID,</div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;wechselnde Zeiten, positive/negative Verstaerkungen, Ausgangssaettigung,</div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;Tiefpass und Reset. Ausgang sowie entsprechend gewichtete I-/D-Zustaende</div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;werden mit einer absoluten Toleranz von 0.02 Prozentpunkten verglichen.</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;Diese ist kleiner als die 1-Prozent-Ausgabequantisierung. Die Rechnung ist</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;wegen geaenderter <span class="keywordtype">float</span>-Operationsreihenfolge nicht bitidentisch; unmittelbar</div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;an einer Rundungsgrenze kann auch die gerundete PWM um 1 Prozentpunkt abweichen.</div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;Die bestehenden PID-Rechentests und UART-/CAN-Sollwerttests bestehen ebenfalls,</div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;insbesondere der zuvor korrigierte Integratorerhalt bei laufendem Profil.</div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;</div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;## Instruktionsvergleich</div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;Tests/benchmark_pid.py baut mit DAVE GCC 4.9, Cortex-M0, -Os wie im Projekt.</div>
-<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;Pro Fall werden Initialisierung plus 100 Regelschritte im Unicorn-Emulator</div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;gezaehlt, einschliesslich der eingebundenen Software-Float-Routinen. Die</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;Vergleichssignale und Parameter sind in Tests/pid_benchmark.c festgelegt.</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;| Fall | Vorher: Instruktionen | Optimiert | Reduktion | Float-Divisionen vorher / optimiert |</div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;| --- | ---: | ---: | ---: | ---: |</div>
-<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;| PI, konstant 50 ms | 335222 | 84404 | 74.8 % | 198 / 0 |</div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;| PID, konstant 50 ms | 341977 | 137975 | 59.7 % | 198 / 2 |</div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;| PI, wechselnd 50/51/52 ms | 357395 | 131293 | 63.3 % | 198 / 0 |</div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;| PID, wechselnd 50/51/52 ms | 364068 | 270313 | 25.8 % | 198 / 200 |</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;</div>
-<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;Bei konstantem TA sind die zwei PID-Divisionen nur in der Initialisierung</div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;enthalten. Mit wechselndem TA und aktivem D-Anteil muessen die Koeffizienten</div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;jedes Mal aktualisiert werden; die Reduktion stammt dann vor allem aus weniger</div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;Multiplikationen, Vergleichen und der gewichteten Zustandsdarstellung.</div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;**Diese Zahlen sind keine Taktzyklen, keine Mikrosekunden und kein gemessener</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;Hardware-Beschleunigungsfaktor.** Instruktionslaufzeiten, Flash-Wartezeiten und</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;Interrupts werden durch diese Zaehler nicht abgebildet. Fuer echte Laufzeitmessung</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;auf dem XMC1404 <a class="code" href="_p_i_d_8c.html#aa0d2162b3848937a9410f44be970e02b" title="Berechnet einen begrenzten Stellwert aus Sollwert minus Istwert.">PIDrun</a> mit einem GPIO-Puls einklammern und am Oszilloskop messen.</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;Referenz und Optimierung dabei mit gleichen Eingaben und Compileroptionen messen.</div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;Die Rohdaten stehen in Tests/pid_benchmark_results.json.</div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;</div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;## Code und Verwendung</div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;Seit 27.11.2026 bleibt der I-Stellwert bei allen Parameterwechseln erhalten.</div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;KI ungleich 0 aendert nur den kuenftigen I-Zuwachs; der bisherige Prozentwert</div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;wird nicht umskaliert. Nur KI=0 loescht ISUM sofort bei der UART-Uebernahme.</div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;D wird bei Parameterwechsel neu gestartet. Gruppen-/Quellenwechsel und</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;Regelpausen halten den I-Wert ohne weitere Integration. Die PWM-Abschaltung</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;bei fehlender Messung oder fehlender CAN-Anfangsvorgabe bleibt erhalten.</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;Programmstart initialisiert I. Seit der Nachpruefung am 27.11.2026 halten</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;verwerfbare Rechenfehler einen endlichen I-Wert; nur ein beschaedigtes I</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;(NaN/Unendlich) wird verworfen. Details siehe README_PID.md.</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;Anti-Windup ist weiterhin bedingte Integration: Ein neuer I-Schritt, der den</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;Gesamtausgang weiter ueber 100 oder unter 0 treiben wuerde, wird verworfen.</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;Entgegengesetzte Schritte koennen den Integrator wieder abbauen. Der Ausgang</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;wird anschliessend begrenzt. Endlichkeitspruefungen sichern Koeffizienten,</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;Integrator und Ausgang gegen NaN/Unendlich ab. Es wird kein zusaetzlicher,</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;willkuerlicher I-Grenzwert eingefuehrt, der das bisherige Verhalten aendern wuerde.</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;Die IEEE-754-Endlichkeitspruefung und Cachevergleiche verwenden Integer-Bitmuster</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;statt vieler Software-Float-Vergleiche. Dies setzt den im XMC-ARM-GCC verwendeten</div>
+<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;32-Bit-IEEE-754-<span class="keywordtype">float</span> voraus. Es wird kein -ffast-math eingeschaltet.</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;</div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;Die alternative Rekursion y_k=y_alt+q0*e_k+q1*e_alt+q2*e_alt2 wird nicht</div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;verwendet. Sie waere fuer den ungefilterten PID bei konstantem TA mit</div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;q0=KP+KI*TA+KD/TA, q1=-KP-2*KD/TA, q2=KD/TA herleitbar. Variable Zeit,</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;D-Tiefpass und Anti-Windup wuerden eine angepasste Herleitung erfordern.</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;Die vorgesehene Vorberechnung wurde stattdessen in die vorhandene Positionsform</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;uebernommen. Fixed Point wird nicht eingefuehrt.</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;<span class="preprocessor">## Vergleich mit vorherigem Code</span></div>
+<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="preprocessor"></span></div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;Tests/pid_reference.c bewahrt die Rechenfassung unmittelbar vor Optimierung</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;als Testreferenz. Sie wird durch den Tests-Quellausschluss nicht in die Firmware</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;gelinkt. Tests/validate_pid_compare.py vergleicht 8000 Schritte: P/PI/PID,</div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;wechselnde Zeiten, positive/negative Verstaerkungen, Ausgangssaettigung,</div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;Tiefpass und Reset. Ausgang sowie entsprechend gewichtete I-/D-Zustaende</div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;werden mit einer absoluten Toleranz von 0.02 Prozentpunkten verglichen.</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;Diese ist kleiner als die 1-Prozent-Ausgabequantisierung. Die Rechnung ist</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;wegen geaenderter <span class="keywordtype">float</span>-Operationsreihenfolge nicht bitidentisch; unmittelbar</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;an einer Rundungsgrenze kann auch die gerundete PWM um 1 Prozentpunkt abweichen.</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;</div>
+<div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;Die bestehenden PID-Rechentests und UART-/CAN-Sollwerttests bestehen ebenfalls,</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;insbesondere der zuvor korrigierte Integratorerhalt bei laufendem Profil.</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;## Instruktionsvergleich</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;Historische Vergleichsmessung des Optimierungsstands vom 30.10.2026.</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;Die am 27.11.2026 ergaenzte Fehlerdiagnose ist in diesen Zahlen nicht enthalten.</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;</div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;Tests/benchmark_pid.py baut mit DAVE GCC 4.9, Cortex-M0, -Os wie im Projekt.</div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;Pro Fall werden Initialisierung plus 100 Regelschritte im Unicorn-Emulator</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;gezaehlt, einschliesslich der eingebundenen Software-Float-Routinen. Die</div>
+<div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;Vergleichssignale und Parameter sind in Tests/pid_benchmark.c festgelegt.</div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;</div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;| Fall | Vorher: Instruktionen | Optimiert | Reduktion | Float-Divisionen vorher / optimiert |</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;| --- | ---: | ---: | ---: | ---: |</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;| PI, konstant 50 ms | 335222 | 84404 | 74.8 % | 198 / 0 |</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;| PID, konstant 50 ms | 341977 | 137975 | 59.7 % | 198 / 2 |</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;| PI, wechselnd 50/51/52 ms | 357395 | 131293 | 63.3 % | 198 / 0 |</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;| PID, wechselnd 50/51/52 ms | 364068 | 270313 | 25.8 % | 198 / 200 |</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;Bei konstantem TA sind die zwei PID-Divisionen nur in der Initialisierung</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;enthalten. Mit wechselndem TA und aktivem D-Anteil muessen die Koeffizienten</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;jedes Mal aktualisiert werden; die Reduktion stammt dann vor allem aus weniger</div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;Multiplikationen, Vergleichen und der gewichteten Zustandsdarstellung.</div>
 <div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;Libraries/PID.c dokumentiert die Gleichungen und Gruende direkt am Code.</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;Libraries/PID.h beschreibt alle Zustands- und Cachefelder. Nur <a class="code" href="_p_i_d_8c.html#abfcbc7481bc674c0622556749e48257d" title="Initialisiert einen Regler mit Ausgang 0..100 und D-Filter 0,1 s.">PIDinit</a>/<a class="code" href="_p_i_d_8c.html#aa0d2162b3848937a9410f44be970e02b" title="Berechnet einen begrenzten Stellwert aus Sollwert minus Istwert.">PIDrun</a></div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;und die Resetfunktionen verwenden; Cachefelder nicht von aussen aendern.</div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;Der Cache vergroessert den Reglerzustand um einige Worte; die vorher benoetigten</div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;Software-Float-Bibliotheken koennen fuer andere Funktionen weiterhin im ELF bleiben.</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;Firmware neu bauen und flashen; die Abstimmung an der realen Regelstrecke bleibt</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;zu pruefen. Der Softwarevergleich ersetzt diese Messung nicht.</div>
+<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;**Diese Zahlen sind keine Taktzyklen, keine Mikrosekunden und kein gemessener</div>
+<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160;Hardware-Beschleunigungsfaktor.** Instruktionslaufzeiten, Flash-Wartezeiten und</div>
+<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;Interrupts werden durch diese Zaehler nicht abgebildet. Fuer echte Laufzeitmessung</div>
+<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;auf dem XMC1404 <a class="code" href="_p_i_d_8c.html#aa0d2162b3848937a9410f44be970e02b" title="Berechnet einen begrenzten Stellwert aus Sollwert minus Istwert.">PIDrun</a> mit einem GPIO-Puls einklammern und am Oszilloskop messen.</div>
+<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;Referenz und Optimierung dabei mit gleichen Eingaben und Compileroptionen messen.</div>
+<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;Die Rohdaten stehen in Tests/pid_benchmark_results.json.</div>
+<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;</div>
+<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;## Code und Verwendung</div>
+<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;</div>
+<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;Libraries/PID.c dokumentiert die Gleichungen und Gruende direkt am Code.</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;Libraries/PID.h beschreibt alle Zustands- und Cachefelder. Nur <a class="code" href="_p_i_d_8c.html#abfcbc7481bc674c0622556749e48257d" title="Initialisiert einen Regler mit Ausgang 0..100 und D-Filter 0,1 s.">PIDinit</a>/<a class="code" href="_p_i_d_8c.html#aa0d2162b3848937a9410f44be970e02b" title="Berechnet einen begrenzten Stellwert aus Sollwert minus Istwert.">PIDrun</a></div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;und die Resetfunktionen verwenden; Cachefelder nicht von aussen aendern.</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;Der Cache vergroessert den Reglerzustand um einige Worte; die vorher benoetigten</div>
+<div class="line"><a name="l00097"></a><span class="lineno">   97</span>&#160;Software-Float-Bibliotheken koennen fuer andere Funktionen weiterhin im ELF bleiben.</div>
+<div class="line"><a name="l00098"></a><span class="lineno">   98</span>&#160;</div>
+<div class="line"><a name="l00099"></a><span class="lineno">   99</span>&#160;Firmware neu bauen und flashen; die Abstimmung an der realen Regelstrecke bleibt</div>
+<div class="line"><a name="l00100"></a><span class="lineno">  100</span>&#160;zu pruefen. Der Softwarevergleich ersetzt diese Messung nicht.</div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Erzeugt am Fre Okt 30 2026 19:21:11 für TOF_PID_PWM mit XMC14_2GO von &#160;<a href="http://www.doxygen.org/index.html">
+Erzeugt am Fre Nov 27 2026 17:01:32 für TOF_PID_PWM mit XMC14_2GO von &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.3.1
 </small></address>

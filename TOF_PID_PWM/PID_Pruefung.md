@@ -32,8 +32,11 @@ nicht eindeutig unterscheidbar.
 PIDresetDerivative setzt nur D-Gedaechtnis und Erstschrittkennzeichen zurueck.
 Das Integral bleibt bei reinen UART-/CAN-Sollwertwechseln erhalten.
 Der vorhandene Anti-Windup und die 0..100-Prozent-Begrenzung bleiben aktiv.
-Vollstaendiger PIDclear weiterhin bei Verstaerkungs-, Gruppen- und Quellenwechsel,
-ungueltigen Messungen, fehlender CAN-Anfangsvorgabe und Zeitueberschreitungen.
+Aktualisierung 27.11.2026: Verstaerkungs-, Gruppen- und Quellenwechsel erhalten
+jetzt ebenfalls den I-Stellwert. Regelpausen halten I und schalten PWM aus.
+Nur KI=0 loescht den I-Stellwert bei der Parameteruebernahme. Programmstart
+und ausdrueckliche Vollresets bleiben ausgenommen. Seit der Nachpruefung am
+27.11.2026 halten numerische Fehler ebenfalls I, sofern ISUM selbst endlich ist.
 Es wird keine Integration nachgeholt, solange die Regelung abgeschaltet ist.
 
 ## Softwarepruefung
@@ -41,7 +44,7 @@ Es wird keine Integration nachgeholt, solange die Regelung abgeschaltet ist.
 Tests/pid_test.c prueft den 78-Prozent-Fall mit 100 Schritten zu 50 ms sowie
 D-Impulsunterdrueckung bei erhaltenem I-Anteil. Tests/can_group_test.c fuehrt
 wechselnde UART-Sollwerte durch die echten main-Helfer und prueft den
-Integratorerhalt bei CAN-Sollwertwechseln sowie den Reset bei Gruppenwechsel.
+Integratorerhalt bei CAN-Sollwertwechseln sowie den Integratorerhalt bei Gruppenwechsel und den expliziten Reset bei KI=0.
 Die bestehenden Tests fuer P/I/D, variable Zeit, Anti-Windup und ungueltige
 Eingaben laufen weiterhin. Ausfuehrung als kompilierter ARM-Code im Emulator.
 Der Firmware-Build ist erfolgreich. Noch kein Flashen oder Hardwareversuch.

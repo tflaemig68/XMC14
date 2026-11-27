@@ -14,7 +14,8 @@
  * Der Stellwert wird auf 0..100 Prozent begrenzt und an P0.5 ausgegeben.
  * Alle 50 ms wird mit der tatsaechlich verstrichenen Zeit gerechnet.
  * Bei Messfehler, fehlenden neuen Messungen oder einer Regelluecke ueber
- * 500 ms wird PWM abgeschaltet und das Reglergedaechtnis geloescht.
+ * 500 ms wird PWM abgeschaltet. Der I-Stellwert bleibt dabei gespeichert,
+ * der D-Verlauf wird neu gestartet. KI=0 loescht den I-Stellwert.
  * DAVE startet PWM mit 50 Prozent; unmittelbar nach erfolgreichem DAVE_Init
  * setzt main den Ausgang auf 0. Der kurze DAVE-Startimpuls bleibt moeglich.
  *
@@ -26,6 +27,12 @@
  * @note Der Timer muss auch bei I2C-Zugriffen weiterlaufen, damit Zeitlimits
  * erkannt werden. Deshalb findet im Timer-Callback keine Buskommunikation statt.
  */
+/** @brief Firmwarestand; bei funktionalen Aenderungen gezielt erhoehen.
+ * @details Wird dauerhaft in der letzten OLED-Zeile angezeigt. So laesst
+ * sich beim Test pruefen, welche Firmware tatsaechlich geflasht wurde.
+ */
+#define FIRMWARE_VERSION "1.0.4"
+
 #include "DAVE.h"
 #include "Libraries/PID.h"
 #include "Libraries/CAN/CANlib.h"
@@ -64,8 +71,10 @@ PIDContr_t height_pid;
 /** @brief Ersatzwert bei fehlender/ungueltiger Messung; keine Entfernung. */
 #define TOF_CAN_INVALID_MM UINT16_MAX
 
-/** @brief Unter diesem Rohabstand in mm wird das Oszilloskop angezeigt. */
+/** @brief Oberer Y-Skalenwert des Oszilloskops; keine Umschaltgrenze. */
 #define TOF_SCOPE_LIMIT_MM 300U
+/** @brief Maximale Soll-Ist-Abweichung fuer die Oszilloskopansicht, inklusiv. */
+#define TOF_SCOPE_TOLERANCE_MM 20
 /** @brief Zustand des laufenden OLED-Plots; keine gespeicherte Messwertliste. */
 static GUI_Scope_t tof_scope;
 /** @brief Sperrt Textausgaben, solange die Grafik den Bildschirm nutzt. */
@@ -116,8 +125,23 @@ volatile uint32_t can_setpoint_count = 0U;
 uint8_t UART_Group = 0U;
 /** @brief Angenommene Parameterbefehle, im Debugger sichtbar. */
 volatile uint32_t uart_setpoint_count = 0U;
+/** @brief Anzahl gueltiger UART-Befehle mit KI=0; Diagnose eines I-Resets. */
+volatile uint32_t uart_ki_zero_count = 0U;
 /** @brief Wegen belegtem TX-FIFO verworfene komplette Telemetriedatensaetze. */
 volatile uint32_t uart_tx_skipped = 0U;
+
+/** @brief Haelt den I-Stellwert bei Parameterwechsel oder Regelpause.
+ * @details ISUM ist bereits ein Stellwert in Prozent: Nicht mit neuem KI
+ * skalieren und nicht bei KP/KD-, Sollwert-, Gruppen- oder Quellenwechsel
+ * loeschen. Nur KI=0 fordert explizit einen leeren Integrator an.
+ * Der D-Verlauf wird neu gestartet, damit nach Pause/Parameterwechsel kein
+ * kuenstlicher Differenzierimpuls entsteht. Waehrend der Pause kein PIDrun.
+ */
+static void TOF_PIDHold(void)
+{
+    PIDresetDerivative(&height_pid);
+    if (height_pid.KI == 0.0f) { height_pid.ISUM = 0.0f; }
+}
 
 /** @brief Uebernimmt einen bereits durch den UART-Parser geprueften Parametersatz.
  * @param[in] requested Vollstaendig gepruefte Gruppe, Vorgabe und Verstaerkungen.
@@ -126,24 +150,23 @@ volatile uint32_t uart_tx_skipped = 0U;
  */
 static void TOF_UARTApply(const UARTPROTO_Command_t *requested)
 {
-    float kp = requested->kp / 100.0f;
-    float ki = requested->ki / 100.0f;
-    float kd = requested->kd / 100.0f;
+    float kp = requested->kp / 1000.0f;
+    float ki = requested->ki / 1000.0f;
+    float kd = requested->kd / 1000.0f;
     bool source_changed = (UART_Setpoint_mm == 0) != (requested->setpoint == 0);
     bool group_changed = UART_Group != requested->group;
+    bool reset_derivative = source_changed || group_changed ||
+        UART_Setpoint_mm != requested->setpoint || height_pid.KP != kp ||
+        height_pid.KI != ki || height_pid.KD != kd;
     if (source_changed || group_changed) { can_setpoint_valid = false; }
-    if (source_changed || group_changed || height_pid.KP != kp ||
-        height_pid.KI != ki || height_pid.KD != kd) {
-        PIDclear(&height_pid);
-    } else if (UART_Setpoint_mm != requested->setpoint) {
-        /* Ein neues Fuehrungssignal darf den aufgebauten I-Anteil nicht loeschen. */
-        PIDresetDerivative(&height_pid);
-    }
     UART_Group = requested->group;
     UART_Setpoint_mm = requested->setpoint;
     if (UART_Setpoint_mm != 0) { TOF_Setpoint_mm = UART_Setpoint_mm; }
     else if (!can_setpoint_valid) { TOF_Setpoint_mm = 0; }
     height_pid.KP = kp; height_pid.KI = ki; height_pid.KD = kd;
+    if (requested->ki == 0) { ++uart_ki_zero_count; }
+    /* KI=0 auch bei identischem Paket SOFORT uebernehmen, ohne Regelschritt. */
+    if (reset_derivative || requested->ki == 0) { TOF_PIDHold(); }
     ++uart_setpoint_count;
 }
 
@@ -177,8 +200,8 @@ static bool TOF_CAN_ApplySetpoint(const CANLIB_Message_t *message)
  * @brief Bearbeitet empfangene Parameterbefehle mit begrenztem Aufwand.
  * @param[in] now Millisekundenzaehler fuer das Teilpaket-Zeitlimit.
  * @details Gruppe, Sollwert und KP/KI/KD werden gemeinsam nach CRC-Pruefung
- * uebernommen. Parameter-/Quellen-/Gruppenwechsel loeschen den Verlauf;
- * reine Sollwertwechsel behalten den I-Anteil.
+ * uebernommen. Parameter-/Quellen-/Gruppenwechsel starten nur D neu;
+ * der I-Stellwert bleibt erhalten, solange die KI-Eingabe ungleich 0 ist.
  * UART-Sollwert 0 aktiviert CAN als Quelle; Telemetrie meldet den wirksamen
  * Sollwert. Erst ein passender CAN-Frame gibt dann die Regelung frei.
  */
@@ -359,11 +382,40 @@ static void TOF_ShowTitle(void)
     displayed_group = UART_Group;
 }
 
-/** @brief Loescht nur den Inhalt unterhalb der 16 Pixel hohen Titelzeile. */
+/** @brief Zeigt die Firmwareversion auf Seite 7; 15 Leerzeichen loeschen Alttext.
+ * @details V1.0.0 belegt sechs 6-Pixel-Zeichen. Im Oszimodus folgen rechts
+ * daneben Messintervall und Y-Skala; der Versionsbereich bleibt unangetastet.
+ */
+static void TOF_ShowVersion(void)
+{
+    GUI_ShowString(0U, OLED_HEIGHT / 8U - 1U,
+                   "V" FIRMWARE_VERSION "               ", 8U, 1U);
+}
+
+/** @brief Prueft die Freigabe der Grafik mit dem Istwert des PID-Reglers.
+ * @param[in] raw_mm Aktuelle Rohmessung; Fehlerwerte sperren die Grafik.
+ * @param[in] actual_mm Geglaetteter, auch vom PID verwendeter Istwert.
+ * @return true bei gueltigem Sensor/Sollwert und |Soll-Ist| <= 10 mm.
+ * @details Die alte Bedingung Rohabstand < 300 mm entfaellt. Bei CAN als
+ * Quelle muss zuerst ein eigener gueltiger Sollwert vorliegen. Kein Latch:
+ * Bei mehr als 10 mm Abweichung wird wieder die Textansicht angezeigt.
+ */
+static bool TOF_ShouldShowScope(uint16_t raw_mm, uint16_t actual_mm)
+{
+    int32_t difference;
+    if (!initedTOF || raw_mm == TOF_VL53L0X_OUT_OF_RANGE || raw_mm == UINT16_MAX ||
+        actual_mm == TOF_VL53L0X_OUT_OF_RANGE || TOF_Setpoint_mm < 0 ||
+        TOF_Setpoint_mm > UART_SETPOINT_MAX_MM ||
+        (UART_Setpoint_mm == 0 && !can_setpoint_valid)) { return false; }
+    difference = (int32_t)TOF_Setpoint_mm - (int32_t)actual_mm;
+    return difference >= -TOF_SCOPE_TOLERANCE_MM && difference <= TOF_SCOPE_TOLERANCE_MM;
+}
+
+/** @brief Loescht nur Seiten 2..6; Titel und letzte Versionszeile bleiben stehen. */
 static void TOF_ClearContent(void)
 {
     uint8_t empty[OLED_WIDTH] = {0};
-    for (uint8_t page = 2U; page < OLED_HEIGHT / 8U; ++page) {
+    for (uint8_t page = 2U; page < OLED_HEIGHT / 8U - 1U; ++page) {
         OLED_Set_Pos(0U, page);
         OLED_WriteDataS(empty, OLED_WIDTH);
     }
@@ -372,25 +424,28 @@ static void TOF_ClearContent(void)
 /**
  * @brief Schaltet die Ansicht um und zeichnet genau eine neue TOF-Messung.
  * @param[in] raw_mm Ungefilterter Abstand in mm; Ersatzwert beendet die Grafik.
- * @details Unter 300 mm: Rohwert auf einer Skala 0..300 mm auftragen.
- * Ab 300 mm oder bei Fehlern: normale Textanzeige wiederherstellen.
+ * @param[in] actual_mm Geglaetteter Istwert fuer den Soll-Ist-Vergleich.
+ * @details Grafik nur bei |Soll-Ist| <= 10 mm und gueltigen Daten.
+ * Sonst normale Textanzeige. Der Plot selbst zeigt weiterhin Rohmessungen
+ * auf der Skala 0..300 mm; die Firmwareversion steht dauerhaft auf Seite 7.
  * Ein Pixel pro Messung, nominal 35 ms im Standardprofil (keine Echtzeitgarantie).
  * Ein kompletter Umlauf umfasst 128 Messungen, nominal etwa 4,48 Sekunden.
  * Titel belegt Seiten 0/1; Plot Seiten 2..6 (128 x 40 Pixel), Fusszeile Seite 7.
  * Der Schwellwert hat bewusst keine Hysterese. Nur bei neuen Messungen aufrufen.
  */
-static void TOF_UpdateScope(uint16_t raw_mm)
+static void TOF_UpdateScope(uint16_t raw_mm, uint16_t actual_mm)
 {
-	char title[20];
-	bool want_scope = raw_mm < TOF_SCOPE_LIMIT_MM;
+    char title[15]; /* Rechts neben der Version bleiben maximal 14 Zeichen. */
+    bool want_scope = TOF_ShouldShowScope(raw_mm, actual_mm);
     if (want_scope != scope_active) {
         /* Titel bleibt auch beim Ansichtswechsel unveraendert sichtbar. */
         TOF_ClearContent();
+        TOF_ShowVersion();
         if (want_scope) {
             scope_active = GUI_ScopeInit(&tof_scope, 0U, 2U,
                                          OLED_WIDTH, 5U, TOF_SCOPE_LIMIT_MM);
-            snprintf(title, sizeof(title), "ta:%02ums, ymax:%03umm", (unsigned int)(TOF_Sensor_1.Ranging_Profile_time + 5U), (unsigned int)TOF_SCOPE_LIMIT_MM);
-            GUI_ShowString(0, 7, title, 8, 1);
+            snprintf(title, sizeof(title), "t:%ums y:%u", (unsigned int)(TOF_Sensor_1.Ranging_Profile_time + 5U), (unsigned int)TOF_SCOPE_LIMIT_MM);
+            GUI_ShowString(42U, 7U, title, 8U, 1U);
         } else {
             scope_active = false;
         }
@@ -470,6 +525,7 @@ int main(void)
     OLED_Init();
     OLED_Clear(0);
     TOF_ShowTitle();
+    TOF_ShowVersion();
     show_status("Initialisierung ");
 
     /* & liefert die Adresse einer Variablen. So kann die Bibliothek die
@@ -518,7 +574,7 @@ int main(void)
                 initedTOF = false;
                 TOF_Sensor_1.enableTOFSensor = false;
                 XMC_GPIO_SetOutputHigh(LED2);
-                TOF_UpdateScope(TOF_VL53L0X_OUT_OF_RANGE);
+                TOF_UpdateScope(TOF_VL53L0X_OUT_OF_RANGE, TOF_VL53L0X_OUT_OF_RANGE);
                 show_status("TOF Lesefehler   ");
             } else {
                 /* Jede neue Messung genau einmal in die Mittelwertbildung geben. */
@@ -527,7 +583,7 @@ int main(void)
                     last_valid_measurement = SysTickCounter;
                     new_measurement = true;
                 }
-                TOF_UpdateScope(TOF_Sensor_1.distanceFromTOF);
+                TOF_UpdateScope(TOF_Sensor_1.distanceFromTOF, distance_mean_mm);
             }
         }
         /* Nach Buszugriffen den Zeitwert erneut lesen. Keine Regelung mit alten Daten. */
@@ -536,7 +592,12 @@ int main(void)
             !initedTOF || distance_mean_mm == TOF_VL53L0X_OUT_OF_RANGE ||
             (uint32_t)(now - last_valid_measurement) >= HEIGHT_MEASUREMENT_TIMEOUT_MS ||
             (uint32_t)(now - last_pwm) > HEIGHT_CONTROL_TIMEOUT_MS) {
-            PIDclear(&height_pid);
+            /* PWM bleibt bei Fehler/fehlender Vorgabe aus; I wird nur gehalten.
+             * Auch ein Quellenwechsel darf den I-Wert nicht indirekt loeschen. */
+            if (scope_active) {
+                TOF_UpdateScope(TOF_VL53L0X_OUT_OF_RANGE, TOF_VL53L0X_OUT_OF_RANGE);
+            }
+            TOF_PIDHold();
             PWM_Value = 0U;
             PWM_SetDutyCycle(&PWM_0, 0U);
             new_measurement = false;
@@ -586,8 +647,6 @@ int main(void)
                 snprintf(line, sizeof(line), "%-21s", can_status);
                 GUI_ShowString(0, 6, line, 8, 1);
             }
-            snprintf(line, sizeof(line), "Zeit: %6lu s", (unsigned long)(now / 1000U));
-            GUI_ShowString(0, OLED_HEIGHT / 8 - 1, line, 8, 1);
         }
         if ((uint32_t)(now - last_led) >= 1000U) {
             last_led = now;

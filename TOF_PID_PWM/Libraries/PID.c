@@ -14,7 +14,10 @@
  *
  * ISUM speichert jetzt direkt den I-Stellwert: I_k=I_alt+ki_ta*e.
  * Das ist fuer konstantes KI mathematisch gleich KI*Integral(e dt), spart
- * aber dessen wiederholte Multiplikation. Die Begrenzung des Ausgangs und
+ * aber dessen wiederholte Multiplikation. Bei einem neuen KI ungleich 0
+ * bleibt der I-Stellwert bestehen: Nur die kuenftige Steigung aendert sich.
+ * KI=0 deaktiviert I und loescht ISUM. Parameteruebernahme in main setzt
+ * diesen Reset sofort um, auch wenn noch kein Regelschritt moeglich ist. Die Begrenzung des Ausgangs und
  * bedingte Integration verhindern weiteres Aufladen in Saettigungsrichtung.
  * D speichert ebenfalls bereits seinen Stellwertanteil, mit Tiefpass:
  * D_k=D_alt+alpha*(kd_ta*(e-ealt)-D_alt). Bei KD=0 entfaellt dieser Zweig.
@@ -81,10 +84,32 @@ static bool PIDprepare(PIDContr_t *pid)
     pid->coefficients_valid=true;
     return true;
 }
+/** @brief Verwirft nur den aktuellen Rechenschritt und haelt einen gueltigen I-Wert.
+ * @param[in,out] pid Reglerzustand.
+ * @param[in] reason Fehlerursache fuer die Diagnose.
+ * @return Sicherer Stellwert 0; kein neues Integrationsintervall uebernehmen.
+ * @details Frueher fuehrte diese Stelle PIDclear aus und loeschte damit auch
+ * einen gueltigen Integrator bei ungueltigem KP/TA oder einem Rechenueberlauf.
+ * Ein gueltiger alter I-Stellwert bleibt jetzt erhalten. Nur wenn ISUM selbst
+ * NaN/Unendlich ist, ist kein erhaltbarer Zahlenwert vorhanden: dann auf 0.
+ */
+static float PIDrejectStep(PIDContr_t *pid,PID_STATUS_t reason)
+{
+    if (!PIDfinite(pid->ISUM)) {
+        pid->ISUM=0.0f;
+        reason=PID_STATUS_INVALID_INTEGRAL;
+    }
+    PIDresetDerivative(pid);
+    pid->status=reason;
+    pid->last_fault=reason;
+    ++pid->fault_count;
+    return 0.0f;
+}
 void PIDclear(PIDContr_t *pid)
 {
     if (pid==NULL) { return; }
     pid->ISUM=0.0f;
+    pid->status=PID_STATUS_OK;
     PIDresetDerivative(pid);
     /* Gueltige Koeffizienten bleiben erhalten: Zustand loeschen kostet keine Division. */
 }
@@ -99,6 +124,7 @@ void PIDinit(PIDContr_t *pid,float kp,float ki,float kd,float ta)
     pid->KP=kp; pid->KI=ki; pid->KD=kd; pid->TA=ta;
     pid->minimum=0.0f; pid->maximum=100.0f; pid->filter_time=0.1f;
     pid->coefficients_valid=false;
+    pid->fault_count=0U; pid->last_fault=PID_STATUS_OK;
     PIDclear(pid);
     (void)PIDprepare(pid);
 }
@@ -106,9 +132,14 @@ float PIDrun(PIDContr_t *pid,float difference)
 {
     float increment,integral,base,output;
     if (pid==NULL) { return 0.0f; }
-    if (!PIDfinite(difference) || !PIDfinite(pid->KP) || !PIDfinite(pid->minimum) ||
+    /* KI=0 ist der einzige regulaere Resetwunsch, auch bei ungueltigem TA.
+     * Eine reine KP-Aenderung darf weder ISUM noch dessen Skalierung aendern. */
+    if ((PIDbits(pid->KI)&0x7FFFFFFFUL)==0U) { pid->ISUM=0.0f; }
+    if (!PIDfinite(pid->ISUM)) { return PIDrejectStep(pid,PID_STATUS_INVALID_INTEGRAL); }
+    if (!PIDfinite(difference)) { return PIDrejectStep(pid,PID_STATUS_INVALID_INPUT); }
+    if (!PIDfinite(pid->KP) || !PIDfinite(pid->minimum) ||
         !PIDfinite(pid->maximum) || pid->minimum>pid->maximum || !PIDprepare(pid)) {
-        PIDclear(pid); return 0.0f;
+        return PIDrejectStep(pid,PID_STATUS_INVALID_PARAMETERS);
     }
     if ((pid->cached_kd&0x7FFFFFFFUL)!=0U) {
         if (pid->started) {
@@ -117,18 +148,18 @@ float PIDrun(PIDContr_t *pid,float difference)
         }
     } else { pid->derivative=0.0f; }
     pid->InpOld=difference; pid->started=true;
-    if ((pid->cached_ki&0x7FFFFFFFUL)==0U) { pid->ISUM=0.0f; }
     increment=pid->ki_ta*difference;
     integral=pid->ISUM+increment;
     base=pid->KP*difference+pid->derivative;
     output=base+integral;
     /* Endliche Pruefung verhindert auch einen Variablenueberlauf im Integrator. */
-    if (!PIDfinite(integral) || !PIDfinite(output)) { PIDclear(pid); return 0.0f; }
+    if (!PIDfinite(integral) || !PIDfinite(output)) { return PIDrejectStep(pid,PID_STATUS_NUMERIC_ERROR); }
     if ((output>pid->maximum && increment>0.0f) ||
         (output<pid->minimum && increment<0.0f)) {
         output=base+pid->ISUM; /* Unzulaessigen I-Schritt nicht uebernehmen. */
     } else { pid->ISUM=integral; }
     if (output>pid->maximum) { output=pid->maximum; }
     if (output<pid->minimum) { output=pid->minimum; }
+    pid->status=PID_STATUS_OK;
     return output;
 }

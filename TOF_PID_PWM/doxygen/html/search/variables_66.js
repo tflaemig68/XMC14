@@ -1,5 +1,6 @@
 var searchData=
 [
+  ['fault_5fcount',['fault_count',['../struct_p_i_d_contr__t.html#ae124314fc02ac06223c1b5a7fc9f07a9',1,'PIDContr_t']]],
   ['filter_5ftime',['filter_time',['../struct_p_i_d_contr__t.html#a6e31508f313dbc18670e653756384379',1,'PIDContr_t']]],
   ['final_5frange',['final_range',['../struct_sequence_step_enables.html#affdd6f052cb42a883763ae1f2989e2f5',1,'SequenceStepEnables']]],
   ['final_5frange_5fmclks',['final_range_mclks',['../struct_sequence_step_timeouts.html#a358e3ea0b96b952a1591f02f625df064',1,'SequenceStepTimeouts']]],

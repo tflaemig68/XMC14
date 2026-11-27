@@ -65,7 +65,8 @@ Beim erstmaligen Eintritt in CAN-Betrieb oder Gruppenwechsel wird der alte
 CAN-Sollwert verworfen; bis zum naechsten passenden gueltigen Frame bleibt
 PWM 0. Ein identischer UART-Parametersatz verwirft keinen vorhandenen CAN-Wert.
 Aenderungen an den Verstaerkungen alleine behalten die gewaehlte Quelle und
-setzen wie bisher das PID-Gedaechtnis zurueck.
+starten nur den D-Verlauf neu. Der I-Stellwert bleibt erhalten; nur KI=0
+loescht ihn sofort beim UART-Empfang.
 
 Ein uebernommener CAN-Sollwert bleibt bis zum naechsten gueltigen Wert oder
 Quellen-/Gruppenwechsel aktiv. Es gibt keinen CAN-Sollwert-Timeout.
@@ -103,7 +104,12 @@ fuer die eigene Gruppe empfangen wurde. Ohne solchen Wert steht dort nur
 `CAN TX sent`. Gruppen-/Quellenwechsel loeschen den Empfangsstatus.
 Die vorhandene Oszilloskopansicht und CAN-Fehleranzeigen behalten Vorrang.
 
-Hinweis zur Reglerkorrektur vom 30.10.2026: Reine Sollwertaenderungen
-ueber UART oder CAN loeschen den I-Anteil nicht mehr. Ein vollstaendiger Reset
-erfolgt weiterhin bei Gruppen-/Quellen-/Verstaerkungsaenderungen sowie
-Messfehlern und den vorhandenen Zeitueberschreitungen.
+Stand 27.11.2026: Alle Parameteraenderungen erhalten den I-Stellwert in Prozent.
+KI=0 setzt ihn sofort auf 0, auch ohne folgenden Regelschritt. Ein neuer KI-Wert
+ungleich 0 beeinflusst nur den kuenftigen I-Zuwachs und skaliert den bisherigen
+Stellwert nicht um. Gruppen-/Quellenwechsel und Regelpausen halten I ebenfalls;
+die PWM-Abschaltung bei fehlenden/ungueltigen Messungen bleibt wirksam.
+Ein verwerfbarer Rechenschritt (ungueltiges KP/TA, Eingang oder neuer
+Rechenueberlauf) setzt nur den Ausgang auf 0 und haelt einen endlichen I-Wert.
+Programmstart, ausdruecklicher PIDclear oder ein bereits beschaedigter
+NaN-/Unendlich-I-Zustand bleiben vollstaendige Initialisierungs-/Schutzresets.

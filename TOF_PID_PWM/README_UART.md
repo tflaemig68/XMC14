@@ -81,8 +81,8 @@ Sollwert: int16_t 0..300 mm. KP/KI/KD: int16_t mit Aufloesung 0,01,
 Reglerwert = Rohwert / 100. Negative Parameter sind zulaessig.
 CRC-16/CCITT-FALSE ueber die ersten 11 Bytes, CRC Little Endian.
 Alle Felder werden nur gemeinsam nach erfolgreicher Pruefung uebernommen.
-Geaenderte Reglerparameter loeschen das PID-Gedaechtnis. Reine Sollwertwechsel
-behalten den I-Anteil und loeschen nur das D-Gedaechtnis.
+Parameteraenderungen behalten den gespeicherten I-Stellwert. Nur eine Eingabe
+von KI=0 loescht ihn sofort; der D-Verlauf wird bei Aenderungen neu gestartet.
 Alle Werte sind fluechtig; es gibt keine 32 getrennten Reglerspeicher.
 Alte 6-Byte-Befehle werden nicht mehr unterstuetzt.
 
@@ -117,7 +117,12 @@ Herstellerunterlagen:
 - [XMC1400 Datenblatt: UART bis 12 Mbit/s](https://documentation.infineon.com/xmc1000/docs/zir1764741941297)
 - [Infineon UART-Beispiel mit 115200 Baud](https://github.com/Infineon/mtb-example-xmc-uart-transmit/blob/master/README.md)
 
-Hinweis zur Reglerkorrektur vom 30.10.2026: Reine Sollwertaenderungen
-ueber UART oder CAN loeschen den I-Anteil nicht mehr. Ein vollstaendiger Reset
-erfolgt weiterhin bei Gruppen-/Quellen-/Verstaerkungsaenderungen sowie
-Messfehlern und den vorhandenen Zeitueberschreitungen.
+Stand 27.11.2026: Alle Parameteraenderungen erhalten den I-Stellwert in Prozent.
+KI=0 setzt ihn sofort auf 0, auch ohne folgenden Regelschritt. Ein neuer KI-Wert
+ungleich 0 beeinflusst nur den kuenftigen I-Zuwachs und skaliert den bisherigen
+Stellwert nicht um. Gruppen-/Quellenwechsel und Regelpausen halten I ebenfalls;
+die PWM-Abschaltung bei fehlenden/ungueltigen Messungen bleibt wirksam.
+Ein verwerfbarer Rechenschritt (ungueltiges KP/TA, Eingang oder neuer
+Rechenueberlauf) setzt nur den Ausgang auf 0 und haelt einen endlichen I-Wert.
+Programmstart, ausdruecklicher PIDclear oder ein bereits beschaedigter
+NaN-/Unendlich-I-Zustand bleiben vollstaendige Initialisierungs-/Schutzresets.

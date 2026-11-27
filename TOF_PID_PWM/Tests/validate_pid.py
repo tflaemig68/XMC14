@@ -28,4 +28,4 @@ with tempfile.TemporaryDirectory(prefix='pid-test-') as tmp:
     cpu.emu_start(entry|1,0x2F000,count=20000000)
     assert cpu.reg_read(UC_ARM_REG_PC)==0x2F000, 'Emulation timeout'
     assert cpu.reg_read(UC_ARM_REG_R0)==0, f'C assertion line {cpu.reg_read(UC_ARM_REG_R0)}'
-print('PASS PID: P/I/D, variable dt, limits, anti-windup, reset, invalid input, positive plant simulation')
+print('PASS PID: P/I/D, variable dt, limits, anti-windup, reset, invalid input with held I/recovery, direct KP changes, diagnostics, positive plant simulation')

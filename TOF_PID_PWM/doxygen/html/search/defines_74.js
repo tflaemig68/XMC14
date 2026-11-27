@@ -87,5 +87,6 @@ var searchData=
   ['tof_5freg_5fsystem_5fthresh_5flow',['TOF_REG_SYSTEM_THRESH_LOW',['../i2c_t_o_f_8h.html#a2d3b0106841117ed07f4f8206b97e3e3',1,'i2cTOF.h']]],
   ['tof_5freg_5fvhv_5fconfig_5fpad_5fscl_5fsda_5fextsup_5fhv',['TOF_REG_VHV_CONFIG_PAD_SCL_SDA_EXTSUP_HV',['../i2c_t_o_f_8h.html#aae87b277381a788035b860ff656ef80e',1,'i2cTOF.h']]],
   ['tof_5fscope_5flimit_5fmm',['TOF_SCOPE_LIMIT_MM',['../main_8c.html#a1000b4cb74dd640169f987f3af60cb41',1,'main.c']]],
+  ['tof_5fscope_5ftolerance_5fmm',['TOF_SCOPE_TOLERANCE_MM',['../main_8c.html#a68bcb4cf58c073c467dd5782977354da',1,'main.c']]],
   ['tof_5fvl53l0x_5fexpected_5fdevice_5fid',['TOF_VL53L0X_EXPECTED_DEVICE_ID',['../i2c_t_o_f_8h.html#a3bcc9dd984d22b5f6b54d0421e95d153',1,'i2cTOF.h']]]
 ];

@@ -41,6 +41,7 @@ var searchData=
   ['tof_5fperform_5fref_5fcalibration',['TOF_perform_ref_calibration',['../i2c_t_o_f_8c.html#af996b5541b062e395101a3d6dfb4a6e0',1,'TOF_perform_ref_calibration(TOFSensor_t *TOFSENS):&#160;i2cTOF.c'],['../i2c_t_o_f_8h.html#af996b5541b062e395101a3d6dfb4a6e0',1,'TOF_perform_ref_calibration(TOFSensor_t *TOFSENS):&#160;i2cTOF.c']]],
   ['tof_5fperform_5fsingle_5fref_5fcalibration',['TOF_perform_single_ref_calibration',['../i2c_t_o_f_8c.html#abb3dbf0892e4e630cb847e6a0346543f',1,'TOF_perform_single_ref_calibration(TOFSensor_t *TOFSENS, TOF_calibration_type_t calib_type):&#160;i2cTOF.c'],['../i2c_t_o_f_8h.html#abb3dbf0892e4e630cb847e6a0346543f',1,'TOF_perform_single_ref_calibration(TOFSensor_t *TOFSENS, TOF_calibration_type_t calib_type):&#160;i2cTOF.c']]],
   ['tof_5fpidhold',['TOF_PIDHold',['../main_8c.html#ae6884c217f52f355ff616e2ff6b6f34b',1,'main.c']]],
+  ['tof_5fpidrunwithbase',['TOF_PIDRunWithBase',['../main_8c.html#a5ae0d1068ab784db7a9d34c4a2172fa2',1,'main.c']]],
   ['tof_5fprofile',['TOF_PROFILE',['../main_8c.html#a696110b28f7e1c4567a2b9421cf10441',1,'main.c']]],
   ['tof_5frange_5fsequence_5fstep_5fdss',['TOF_RANGE_SEQUENCE_STEP_DSS',['../i2c_t_o_f_8h.html#a5b6197d9471622e5e1a77911be7f2f21',1,'i2cTOF.h']]],
   ['tof_5frange_5fsequence_5fstep_5fmsrc',['TOF_RANGE_SEQUENCE_STEP_MSRC',['../i2c_t_o_f_8h.html#a74e4769d4d65d946d3310996e5bc6ba2',1,'i2cTOF.h']]],

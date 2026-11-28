@@ -3,6 +3,37 @@
 
 # Hoehenregelung TOF_PID_PWM
 
+## Analoger PWM-Basiswert ab Firmware 1.0.6
+
+P2.8 liefert den PWM-Basiswert: `PWM = Basis + PID-Korrektur`, begrenzt
+auf 0..100 %. Die aus ADC_PMW_FAN kopierten DAVE-APPs liegen unter
+Libraries/ADC und werden einmal explizit nach DAVE_Init initialisiert.
+Gemessen wird ausschliesslich P2.8 mit 12 Bit und interner VDD-Referenz.
+Potentiometer zwischen 3,3 V und GND anschliessen, Schleifer an P2.8.
+
+ADC_Value ist der Rohwert, PWM_BaseDutyCycle der Basiswert in 0,01 %.
+Wie im aktuellen Quellprojekt startet ADC_MaxValue mit 511 und erweitert
+sich automatisch, sobald ein hoeherer Wert gemessen wird (maximal 4095).
+Die Maximalwertnachfuehrung bleibt bis zum Neustart erhalten. Deshalb kann
+sich die Zuordnung nach erstmaligem Weiterdrehen des Potentiometers aendern.
+
+Der PID liefert eine auch negative Korrektur mit Grenzen -Basis..100-Basis.
+Damit beruecksichtigt Anti-Windup die Grenzen des gesamten PWM-Ausgangs.
+Der Basiswertwechsel setzt I nicht zurueck; KI=0 behaelt seine Resetfunktion.
+Ohne ersten ADC-Wert oder bei Messwertalter ab 250 ms bleibt die gesamte
+PWM aus. Die vorhandenen TOF- und Sollwertfreigaben gelten weiterhin.
+
+In der OLED-Textansicht steht neben der Hoehe beispielsweise
+`150mm B: 75%`; B bezeichnet die Basis-PWM in ganzen Prozent. Die separate
+PWM-Anzeige sowie UART und CAN melden weiterhin den gesamten Stellwert.
+Die letzte OLED-Zeile zeigt V1.0.6. Die Oszilloskopansicht bleibt erhalten.
+
+Tests/validate_adc_base.py prueft den echten ARM-Code mit 4096 Rohwerten,
+Bereichsnachfuehrung, Valid-Flag, positiver/negativer PID-Korrektur,
+Ausgangsgrenzen, I-Erhalt und Anti-Windup. Die physische ADC-Messung und
+OLED-Anzeige muessen am Board geprueft werden.
+
+
 PID.c/PID.h basieren auf Libraries/regler.c.demo von Prof Flaemig,
 V2.1 (Aug. 2025), Lizenz CC BY-NC-SA 4.0. Die unbenutzten Filter und
 Funktionszeiger der Vorlage wurden nicht uebernommen.

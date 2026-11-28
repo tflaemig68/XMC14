@@ -11,7 +11,11 @@
  * @par Hoehenregelung
  * Der PID-Regler vergleicht TOF_Setpoint_mm mit dem geglaetteten TOF-Abstand.
  * Mehr PWM vergroessert den Abstand: Fehler = Sollwert minus Istwert.
- * Der Stellwert wird auf 0..100 Prozent begrenzt und an P0.5 ausgegeben.
+ * P2.8 stellt den PWM-Basiswert ein. Ausgang = Basiswert + PID-Korrektur,
+ * begrenzt auf 0..100 Prozent, ausgegeben an P0.5. Die PID-Grenzen werden
+ * um den Basiswert verschoben: Anti-Windup bezieht sich auf den Gesamtausgang.
+ * Basiswertwechsel loeschen den I-Stellwert nicht. Ohne frischen ADC-Wert
+ * bleibt die PWM ebenso wie bei ungueltiger TOF-Messung abgeschaltet.
  * Alle 50 ms wird mit der tatsaechlich verstrichenen Zeit gerechnet.
  * Bei Messfehler, fehlenden neuen Messungen oder einer Regelluecke ueber
  * 500 ms wird PWM abgeschaltet. Der I-Stellwert bleibt dabei gespeichert,
@@ -31,10 +35,11 @@
  * @details Wird dauerhaft in der letzten OLED-Zeile angezeigt. So laesst
  * sich beim Test pruefen, welche Firmware tatsaechlich geflasht wurde.
  */
-#define FIRMWARE_VERSION "1.0.5"
+#define FIRMWARE_VERSION "1.1.0"
 
 #include "DAVE.h"
 #include "Libraries/PID.h"
+#include "Libraries/ADC/ADCValue.h"
 #include "Libraries/CAN/CANlib.h"
 #include "Libraries/UART/UARTlib.h"
 #include "Libraries/UART/UARTprotocol.h"
@@ -56,13 +61,17 @@
 /** @brief P-Startwert in Prozent/mm; am realen Aufbau abstimmen. */
 #define HEIGHT_PID_KP (0.15f)
 /** @brief I-Startwert in Prozent/(mm*s). */
-#define HEIGHT_PID_KI (0.02f)
+#define HEIGHT_PID_KI (0.002f)
 /** @brief D-Startwert in Prozent*s/mm; Tiefpass in PIDinit: 0,02 s. */
 #define HEIGHT_PID_KD (0.15f)
 /** @brief Maximales Alter einer gueltigen Messung in ms. */
 #define HEIGHT_MEASUREMENT_TIMEOUT_MS 250U
 /** @brief Nach laengerer Regelpause nicht mit einem grossen I-Schritt fortsetzen. */
 #define HEIGHT_CONTROL_TIMEOUT_MS 500U
+/** @brief ADC-Abfrage alle 50 ms; laesst Zeit fuer Sensor und Kommunikation. */
+#define ADC_POLL_PERIOD_MS 50U
+/** @brief Ohne frische P2.8-Messung fuer 250 ms den Gesamtausgang abschalten. */
+#define ADC_MEASUREMENT_TIMEOUT_MS 250U
 /** @brief Reglerparameter und Verlauf, im Debugger beobachtbar. */
 PIDContr_t height_pid;
 
@@ -141,6 +150,35 @@ static void TOF_PIDHold(void)
 {
     PIDresetDerivative(&height_pid);
     if (height_pid.KI == 0.0f) { height_pid.ISUM = 0.0f; }
+}
+
+/**
+ * @brief Addiert die PID-Korrektur zum analogen PWM-Basiswert.
+ * @param difference Hoehensollwert minus Istwert in mm.
+ * @param base_duty Basiswert von P2.8 in Hundertstel-Prozent (0..10000).
+ * @return Gesamter PWM-Stellwert 0..100 Prozent; bei Reglerfehler 0.
+ * @details Beispiel: Basis 70 %, PID-Korrektur -5 % ergibt PWM 65 %.
+ * Der PID darf jetzt auch negative Korrekturen liefern: Seine Grenzen sind
+ * -Basis und 100-Basis. So verhindert Anti-Windup weiteres Integrieren
+ * an den tatsaechlichen Ausgangsgrenzen. Nur nachtraeglich Basis zu einem
+ * auf 0..100 begrenzten PID zu addieren wuerde Abregeln und Anti-Windup stoeren.
+ * Der gespeicherte I-Stellwert wird beim Verstellen des Potis nicht geloescht.
+ * Bei PID-Fehler darf auch der Basiswert den Ausgang nicht eingeschaltet halten.
+ */
+static float TOF_PIDRunWithBase(float difference, uint32_t base_duty)
+{
+    float base_percent;
+    float output;
+    if (base_duty > 10000U) { base_duty = 10000U; }
+    base_percent = (float)base_duty * 0.01f;
+    height_pid.minimum = -base_percent;
+    height_pid.maximum = 100.0f - base_percent;
+    output = PIDrun(&height_pid, difference);
+    if (height_pid.status != PID_STATUS_OK) { return 0.0f; }
+    output += base_percent;
+    if (output < 0.0f) { output = 0.0f; }
+    if (output > 100.0f) { output = 100.0f; }
+    return output;
 }
 
 /** @brief Uebernimmt einen bereits durch den UART-Parser geprueften Parametersatz.
@@ -477,6 +515,9 @@ int main(void)
     /* Zeitstempel des letzten PWM-Sollwertupdates; Mindestabstand 50 ms. */
     uint32_t last_pwm = 0U;
     uint32_t last_valid_measurement = 0U;
+    uint32_t last_adc_poll = 0U;
+    uint32_t last_valid_adc = 0U;
+    bool adc_valid = false;
     bool new_measurement = false;
     int16_t previous_setpoint = TOF_Setpoint_mm;
     /* CAN bekommt einen eigenen Zeitstempel, unabhaengig von der Anzeige. */
@@ -503,6 +544,12 @@ int main(void)
         while (1U) { }
     }
     PWM_SetDutyCycle(&PWM_0, 0U);
+    /* Die uebernommene DAVE-ADC-APP ist hier eine eigene Bibliothek.
+     * Sie misst nur P2.8 und verwendet die interne VDD-Referenz. */
+    if (!ADCValue_Init()) {
+        XMC_GPIO_SetOutputHigh(LED2);
+        while (1U) { } /* Ausgang bleibt nach dem vorigen Aufruf auf 0 %. */
+    }
     PIDinit(&height_pid, HEIGHT_PID_KP, HEIGHT_PID_KI, HEIGHT_PID_KD,
             PWMset_Periode_ms / 1000.0f);
     uart_ready = UARTLIB_Init();
@@ -557,6 +604,12 @@ int main(void)
          * Unsigned-Subtraktion funktioniert auch ueber den Zaehlerueberlauf,
          * solange die betrachteten Zeitabstaende kleiner als ein Umlauf sind. */
         uint32_t now = SysTickCounter;
+        /* Polling statt Warten: Nur ein frischer ADC-Wert aktualisiert die
+         * Potentiometer-Basis. Bis zum ersten gueltigen Wert bleibt PWM aus. */
+        if ((uint32_t)(now - last_adc_poll) >= ADC_POLL_PERIOD_MS) {
+            last_adc_poll = now;
+            if (ADCValue_Update()) { adc_valid = true; last_valid_adc = now; }
+        }
         if (uart_ready) { TOF_UARTReceive(now); }
         if (can_ready) {
             CANLIB_Message_t message;
@@ -588,7 +641,8 @@ int main(void)
         }
         /* Nach Buszugriffen den Zeitwert erneut lesen. Keine Regelung mit alten Daten. */
         now = SysTickCounter;
-        if ((UART_Setpoint_mm == 0 && !can_setpoint_valid) ||
+        if (!adc_valid || (uint32_t)(now - last_valid_adc) >= ADC_MEASUREMENT_TIMEOUT_MS ||
+            (UART_Setpoint_mm == 0 && !can_setpoint_valid) ||
             !initedTOF || distance_mean_mm == TOF_VL53L0X_OUT_OF_RANGE ||
             (uint32_t)(now - last_valid_measurement) >= HEIGHT_MEASUREMENT_TIMEOUT_MS ||
             (uint32_t)(now - last_pwm) > HEIGHT_CONTROL_TIMEOUT_MS) {
@@ -611,7 +665,8 @@ int main(void)
             height_pid.TA = (float)(uint32_t)(now - last_pwm) * 0.001f;
             last_pwm = now;
             new_measurement = false;
-            output = PIDrun(&height_pid, (float)TOF_Setpoint_mm - (float)distance_mean_mm);
+            output = TOF_PIDRunWithBase((float)TOF_Setpoint_mm - (float)distance_mean_mm,
+                                        PWM_BaseDutyCycle);
             /* Ganze Prozent fuer CAN/UART; DAVE erwartet Hundertstel-Prozent. */
             PWM_Value = (uint16_t)(output + 0.5f);
             PWM_SetDutyCycle(&PWM_0, 100U * PWM_Value);
@@ -623,10 +678,13 @@ int main(void)
                 if (distance_mean_mm == TOF_VL53L0X_OUT_OF_RANGE) {
                     show_status("Ausser Reichw.   ");
                 } else {
-                    /* snprintf begrenzt die Ausgabe auf die Puffergroesse.
-                     * %5u formatiert eine positive Ganzzahl mit mindestens 5 Stellen. */
-                    snprintf(line, sizeof(line), "%5u mm        ",
-                             (unsigned int)distance_mean_mm);
+                    /* B steht fuer Basis-PWM vom Potentiometer an P2.8.
+                     * Auf ganze Prozent runden; z.B. " 150mm B: 75% ".
+                     * Maximal 16 Zeichen passen in die 16-Pixel-Schrift.
+                     * Leerzeichen loeschen Reste des vorherigen Wertes. */
+                    snprintf(line, sizeof(line), "%4umm B:%3u%%  ",
+                             (unsigned int)distance_mean_mm,
+                             (unsigned int)((PWM_BaseDutyCycle + 50U) / 100U));
                     show_status(line);
                 }
             }

@@ -23,5 +23,6 @@ var searchData=
   ['pre_5frange_5fmclks',['pre_range_mclks',['../struct_sequence_step_timeouts.html#a237761b03a0235e41131100209f91d5e',1,'SequenceStepTimeouts']]],
   ['pre_5frange_5fus',['pre_range_us',['../struct_sequence_step_timeouts.html#ac65316cb22b9f37a28ca42aa80603cae',1,'SequenceStepTimeouts']]],
   ['pre_5frange_5fvcsel_5fperiod_5fpclks',['pre_range_vcsel_period_pclks',['../struct_sequence_step_timeouts.html#aa2069cda3c54eedf54920bf28e450135',1,'SequenceStepTimeouts']]],
+  ['pwm_5fbasedutycycle',['PWM_BaseDutyCycle',['../_a_d_c_value_8c.html#ade8960db692a100032f93f3e4b32648c',1,'PWM_BaseDutyCycle():&#160;ADCValue.c'],['../_a_d_c_value_8h.html#ade8960db692a100032f93f3e4b32648c',1,'PWM_BaseDutyCycle():&#160;ADCValue.c']]],
   ['pwmset_5fperiode_5fms',['PWMset_Periode_ms',['../main_8c.html#afcf8f87c06c01474c990e22adc78ce3d',1,'main.c']]]
 ];

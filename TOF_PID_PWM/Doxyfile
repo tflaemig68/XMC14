@@ -1,7 +1,7 @@
 PROJECT_NAME = "TOF_PID_PWM mit XMC14_2GO"
 OUTPUT_DIRECTORY = doxygen
 OUTPUT_LANGUAGE = German
-INPUT = PID_Optimierung.md Libraries/PID.c Libraries/PID.h Libraries/UART Libraries/OLED/gui.c Libraries/OLED/gui.h Libraries/CAN/CANlib.c Libraries/CAN/CANlib.h main.c Libraries/TOF/i2cTOF.c Libraries/TOF/i2cTOF.h Libraries/TOF/tof_dave_port.inc
+INPUT = PID_Optimierung.md Libraries/PID.c Libraries/PID.h Libraries/ADC/ADCValue.c Libraries/ADC/ADCValue.h Libraries/UART Libraries/OLED/gui.c Libraries/OLED/gui.h Libraries/CAN/CANlib.c Libraries/CAN/CANlib.h main.c Libraries/TOF/i2cTOF.c Libraries/TOF/i2cTOF.h Libraries/TOF/tof_dave_port.inc
 FILE_PATTERNS = *.c *.h *.inc *.md
 EXTENSION_MAPPING = inc=C
 INPUT_ENCODING = UTF-8
@@ -11,7 +11,7 @@ WARNINGS = YES
 WARN_IF_UNDOCUMENTED = NO
 WARN_IF_DOC_ERROR = YES
 WARN_NO_PARAMDOC = YES
-WARN_LOGFILE = Debug/doxygen-warnings.log
+WARN_LOGFILE = doxygen/doxygen-warnings.log
 QUIET = YES
 GENERATE_HTML = YES
 GENERATE_LATEX = NO

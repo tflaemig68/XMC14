@@ -6,9 +6,6 @@
   <nodes xsi:type="ApplicationModel:AppNode">
     <resource xsi:type="ResourceModel:App" href="APPS/CLOCK_XMC1/v4_0_26/CLOCK_XMC1_0.app#/"/>
   </nodes>
-  <nodes xsi:type="ApplicationModel:AppNode">
-    <resource xsi:type="ResourceModel:App" href="APPS/PWM/v4_1_12/PWM_0.app#/"/>
-  </nodes>
   <nodes xsi:type="ApplicationModel:PeripheralNode">
     <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/scu/scu_0.dd#/"/>
   </nodes>
@@ -27,16 +24,25 @@
   <nodes xsi:type="ApplicationModel:AppNode">
     <resource xsi:type="ResourceModel:App" href="APPS/PWM/v4_1_12/PWM_1.app#/"/>
   </nodes>
+  <nodes xsi:type="ApplicationModel:PeripheralNode">
+    <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/ccu80/ccu80_0.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:PeripheralNode">
+    <resource xsi:type="ResourceModel:Peripheral" href="HW_RESOURCES/port2/port2_2.dd#/"/>
+  </nodes>
+  <nodes xsi:type="ApplicationModel:AppNode">
+    <resource xsi:type="ResourceModel:App" href="APPS/PWM/v4_1_12/PWM_2.app#/"/>
+  </nodes>
   <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.0" target="//@nodes.1"/>
-  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.2" target="//@nodes.0"/>
-  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.8" target="//@nodes.0"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.7" target="//@nodes.0"/>
+  <connections xsi:type="ApplicationModel:NodeConnection" source="//@nodes.10" target="//@nodes.0"/>
   <hwConnections href="APPS/CLOCK_XMC1/v4_0_26/CLOCK_XMC1_0.app#//@connections.1"/>
-  <hwConnections href="APPS/PWM/v4_1_12/PWM_0.app#//@connections.1"/>
-  <hwConnections href="APPS/PWM/v4_1_12/PWM_0.app#//@connections.2"/>
-  <hwConnections href="APPS/PWM/v4_1_12/PWM_0.app#//@connections.4"/>
-  <hwConnections href="APPS/PWM/v4_1_12/PWM_0.app#//@connections.5"/>
   <hwConnections href="APPS/PWM/v4_1_12/PWM_1.app#//@connections.1"/>
   <hwConnections href="APPS/PWM/v4_1_12/PWM_1.app#//@connections.2"/>
   <hwConnections href="APPS/PWM/v4_1_12/PWM_1.app#//@connections.4"/>
   <hwConnections href="APPS/PWM/v4_1_12/PWM_1.app#//@connections.5"/>
+  <hwConnections href="APPS/PWM/v4_1_12/PWM_2.app#//@connections.1"/>
+  <hwConnections href="APPS/PWM/v4_1_12/PWM_2.app#//@connections.2"/>
+  <hwConnections href="APPS/PWM/v4_1_12/PWM_2.app#//@connections.4"/>
+  <hwConnections href="APPS/PWM/v4_1_12/PWM_2.app#//@connections.5"/>
 </ApplicationModel:ApplicationData>

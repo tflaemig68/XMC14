@@ -31,7 +31,7 @@
  * @details Wird dauerhaft in der letzten OLED-Zeile angezeigt. So laesst
  * sich beim Test pruefen, welche Firmware tatsaechlich geflasht wurde.
  */
-#define FIRMWARE_VERSION "1.0.4"
+#define FIRMWARE_VERSION "1.0.5"
 
 #include "DAVE.h"
 #include "Libraries/PID.h"
@@ -54,11 +54,11 @@
 /** @brief Aktualisierung des PWM-Ausgabewertes in Millisekunden. */
 #define PWMset_Periode_ms 50U
 /** @brief P-Startwert in Prozent/mm; am realen Aufbau abstimmen. */
-#define HEIGHT_PID_KP (0.333333f)
+#define HEIGHT_PID_KP (0.15f)
 /** @brief I-Startwert in Prozent/(mm*s). */
-#define HEIGHT_PID_KI (0.1f)
-/** @brief D-Startwert in Prozent*s/mm; Tiefpass in PIDinit: 0,1 s. */
-#define HEIGHT_PID_KD (0.02f)
+#define HEIGHT_PID_KI (0.02f)
+/** @brief D-Startwert in Prozent*s/mm; Tiefpass in PIDinit: 0,02 s. */
+#define HEIGHT_PID_KD (0.15f)
 /** @brief Maximales Alter einer gueltigen Messung in ms. */
 #define HEIGHT_MEASUREMENT_TIMEOUT_MS 250U
 /** @brief Nach laengerer Regelpause nicht mit einem grossen I-Schritt fortsetzen. */

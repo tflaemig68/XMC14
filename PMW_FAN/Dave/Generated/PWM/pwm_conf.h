@@ -88,18 +88,18 @@
  **********************************************************************************************************************/
 
 
-#define MyLED1_KERNEL_PTR (XMC_CCU4_MODULE_t*)(void *)CCU40_BASE
-#define MyLED1_SLICE_PTR  (XMC_CCU4_SLICE_t*)(void *)CCU40_CC41
-/* PWM shadow transfer masks */
-#define MyLED1_SLICE_SH_MSK  XMC_CCU4_SHADOW_TRANSFER_SLICE_1
-#define MyLED1_PRESCALER_SH_MSK  XMC_CCU4_SHADOW_TRANSFER_PRESCALER_SLICE_1
-
-
 #define PWM_FAN_KERNEL_PTR (XMC_CCU4_MODULE_t*)(void *)CCU40_BASE
 #define PWM_FAN_SLICE_PTR  (XMC_CCU4_SLICE_t*)(void *)CCU40_CC40
 /* PWM shadow transfer masks */
 #define PWM_FAN_SLICE_SH_MSK  XMC_CCU4_SHADOW_TRANSFER_SLICE_0
 #define PWM_FAN_PRESCALER_SH_MSK  XMC_CCU4_SHADOW_TRANSFER_PRESCALER_SLICE_0
+
+
+#define PWM_LED1_KERNEL_PTR (XMC_CCU4_MODULE_t*)(void *)CCU40_BASE
+#define PWM_LED1_SLICE_PTR  (XMC_CCU4_SLICE_t*)(void *)CCU40_CC41
+/* PWM shadow transfer masks */
+#define PWM_LED1_SLICE_SH_MSK  XMC_CCU4_SHADOW_TRANSFER_SLICE_1
+#define PWM_LED1_PRESCALER_SH_MSK  XMC_CCU4_SHADOW_TRANSFER_PRESCALER_SLICE_1
    
 #define PWM_SLICE_USED_CCU4  1
 		

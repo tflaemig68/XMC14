@@ -101,224 +101,57 @@
     </children>
   </children>
   <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="uri" value="http://resources/4.1.12/app/PWM/0"/>
-    <properties key="APP_NAME_ID" value="PWM/0"/>
+    <properties key="uri" value="http://resources/4.1.12/app/PWM/1"/>
+    <properties key="APP_NAME_ID" value="PWM/1"/>
     <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="221" x="320" y="281">
       <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="231" height="221" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
     </graphicsAlgorithm>
     <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="global_signal"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_global"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_slice_global"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="55"/>
     </anchors>
     <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" incomingConnections="//@connections.0" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="global_signal"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_global"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="75"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_period_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_period_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="75"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="timer_status"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_st"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="95"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="pwm_output"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_out"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="115"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_period_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_period_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="160"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="timer_status"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_st"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="180"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="pwm_output"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_out"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="200"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_compare_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_compare_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="55"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="event_compare_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="140"/>
-    </anchors>
-    <children visible="true">
-      <graphicsAlgorithm xsi:type="al:Polyline" lineStyle="UNSPECIFIED" style="//@styles.0">
-        <points x="20" y="40"/>
-        <points x="251" y="40"/>
-      </graphicsAlgorithm>
-    </children>
-    <children xsi:type="pi:ContainerShape" visible="true">
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="231" height="20" x="20"/>
-      <children visible="true">
-        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="229" height="20" x="2" style="//@styles.0/@styles.0" horizontalAlignment="ALIGNMENT_CENTER" value="PWM"/>
-      </children>
-    </children>
-    <children xsi:type="pi:ContainerShape" visible="true">
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="231" height="20" x="20" y="20"/>
-      <children visible="true">
-        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="229" height="20" x="2" style="//@styles.0/@styles.1" horizontalAlignment="ALIGNMENT_CENTER" value="MyLED1">
-          <properties key="AppInstanceLabel" value="PWM_0"/>
-        </graphicsAlgorithm>
-      </children>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="global_signal"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_global"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="35"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_global"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="96" height="20" x="25" y="50" value="global_signal"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="global_signal"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_global"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="55"/>
-    </children>
-    <children visible="true">
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_global"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.3" lineStyle="UNSPECIFIED" width="96" height="20" x="25" y="70" style="//@styles.0/@styles.2" value="global_signal"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="event_period_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_period_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="55"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_period_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="115" height="20" x="130" y="70" horizontalAlignment="ALIGNMENT_RIGHT" value="event_period_match"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="timer_status"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_st"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="75"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_st"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="90" horizontalAlignment="ALIGNMENT_RIGHT" value="timer_status"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="pwm_output"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_out"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="95"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_out"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="110" horizontalAlignment="ALIGNMENT_RIGHT" value="pwm_output"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="event_period_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_period_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="140"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_period_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="115" height="20" x="130" y="155" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="event_period_match"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="timer_status"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_st"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="160"/>
-    </children>
-    <children visible="true">
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_st"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="175" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="timer_status"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="pwm_output"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_out"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="180"/>
-    </children>
-    <children visible="true">
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_out"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="195" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="pwm_output"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="event_compare_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_compare_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="35"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu8_cc8_slice_compare_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="125" height="20" x="120" y="50" horizontalAlignment="ALIGNMENT_RIGHT" value="event_compare_match"/>
-    </children>
-    <children visible="true" active="true">
-      <properties key="SignalName" value="event_compare_match"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="120"/>
-    </children>
-    <children>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
-      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="165" height="20" x="80" y="135" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="event_compare_match"/>
-    </children>
-  </children>
-  <children xsi:type="pi:ContainerShape" visible="true" active="true">
-    <properties key="uri" value="http://resources/4.1.12/app/PWM/1"/>
-    <properties key="APP_NAME_ID" value="PWM/1"/>
-    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="221" x="320" y="20">
-      <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="231" height="221" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
-    </graphicsAlgorithm>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="global_signal"/>
-      <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_slice_global"/>
-      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="55"/>
-    </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" incomingConnections="//@connections.1" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
-      <properties key="SignalName" value="global_signal"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_global"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="75"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="event_period_match"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_slice_period_match_interrupt"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="75"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="timer_status"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_slice_st"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="95"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="pwm_output"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_slice_out"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="115"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="event_period_match"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_period_match_interrupt"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="160"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="timer_status"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_st"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="180"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="pwm_output"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_out"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="200"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="event_compare_match"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_slice_compare_match_interrupt"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="55"/>
     </anchors>
-    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.2/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
       <properties key="SignalName" value="event_compare_match"/>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
       <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="140"/>
@@ -431,6 +264,173 @@
     </children>
     <children>
       <properties key="uri" value="http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="165" height="20" x="80" y="135" horizontalAlignment="ALIGNMENT_RIGHT" value="event_compare_match"/>
+    </children>
+  </children>
+  <children xsi:type="pi:ContainerShape" visible="true" active="true">
+    <properties key="uri" value="http://resources/4.1.12/app/PWM/2"/>
+    <properties key="APP_NAME_ID" value="PWM/2"/>
+    <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="271" height="221" x="320" y="20">
+      <graphicsAlgorithmChildren xsi:type="al:RoundedRectangle" lineWidth="2" transparency="0.0" width="231" height="221" x="20" style="//@styles.0/@styles.3" cornerHeight="5" cornerWidth="5"/>
+    </graphicsAlgorithm>
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="global_signal"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_global"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="55"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" incomingConnections="//@connections.1" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="global_signal"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_global"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.4" lineStyle="UNSPECIFIED" width="20" height="10" x="-20" y="75"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="event_period_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_period_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="75"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="timer_status"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_st"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="95"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="pwm_output"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_out"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="115"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="event_period_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_period_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="160"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="timer_status"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_st"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="180"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" visible="true" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="pwm_output"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_out"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="200"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="event_compare_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_compare_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="55"/>
+    </anchors>
+    <anchors xsi:type="pi:BoxRelativeAnchor" active="true" referencedGraphicsAlgorithm="//@children.3/@graphicsAlgorithm/@graphicsAlgorithmChildren.0">
+      <properties key="SignalName" value="event_compare_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" background="//@colors.2" lineStyle="UNSPECIFIED" width="20" height="10" x="230" y="140"/>
+    </anchors>
+    <children visible="true">
+      <graphicsAlgorithm xsi:type="al:Polyline" lineStyle="UNSPECIFIED" style="//@styles.0">
+        <points x="20" y="40"/>
+        <points x="251" y="40"/>
+      </graphicsAlgorithm>
+    </children>
+    <children xsi:type="pi:ContainerShape" visible="true">
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="231" height="20" x="20"/>
+      <children visible="true">
+        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="229" height="20" x="2" style="//@styles.0/@styles.0" horizontalAlignment="ALIGNMENT_CENTER" value="PWM"/>
+      </children>
+    </children>
+    <children xsi:type="pi:ContainerShape" visible="true">
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="231" height="20" x="20" y="20"/>
+      <children visible="true">
+        <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="229" height="20" x="2" style="//@styles.0/@styles.1" horizontalAlignment="ALIGNMENT_CENTER" value="PWM_LED1">
+          <properties key="AppInstanceLabel" value="PWM_0"/>
+        </graphicsAlgorithm>
+      </children>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="global_signal"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_global"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="35"/>
+    </children>
+    <children>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_global"/>
+      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="96" height="20" x="25" y="50" value="global_signal"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="global_signal"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_global"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="55"/>
+    </children>
+    <children visible="true">
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_global"/>
+      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.3" lineStyle="UNSPECIFIED" width="96" height="20" x="25" y="70" style="//@styles.0/@styles.2" value="global_signal"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="event_period_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_period_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="55"/>
+    </children>
+    <children>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_period_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="115" height="20" x="130" y="70" horizontalAlignment="ALIGNMENT_RIGHT" value="event_period_match"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="timer_status"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_st"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="75"/>
+    </children>
+    <children>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_st"/>
+      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="90" horizontalAlignment="ALIGNMENT_RIGHT" value="timer_status"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="pwm_output"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_out"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="95"/>
+    </children>
+    <children>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_out"/>
+      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="110" horizontalAlignment="ALIGNMENT_RIGHT" value="pwm_output"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="event_period_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_period_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="140"/>
+    </children>
+    <children>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_period_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="115" height="20" x="130" y="155" horizontalAlignment="ALIGNMENT_RIGHT" value="event_period_match"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="timer_status"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_st"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="160"/>
+    </children>
+    <children visible="true">
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_st"/>
+      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="175" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="timer_status"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="pwm_output"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_out"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="180"/>
+    </children>
+    <children visible="true">
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_out"/>
+      <graphicsAlgorithm xsi:type="al:Text" foreground="//@colors.2" lineStyle="UNSPECIFIED" width="95" height="20" x="150" y="195" style="//@styles.0/@styles.2" horizontalAlignment="ALIGNMENT_RIGHT" value="pwm_output"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="event_compare_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_compare_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="35"/>
+    </children>
+    <children>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu8_cc8_slice_compare_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="125" height="20" x="120" y="50" horizontalAlignment="ALIGNMENT_RIGHT" value="event_compare_match"/>
+    </children>
+    <children visible="true" active="true">
+      <properties key="SignalName" value="event_compare_match"/>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
+      <graphicsAlgorithm xsi:type="al:Rectangle" lineWidth="1" filled="false" lineVisible="false" transparency="0.0" width="20" height="10" x="-20" y="120"/>
+    </children>
+    <children>
+      <properties key="uri" value="http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_compare_match_interrupt"/>
       <graphicsAlgorithm xsi:type="al:Text" lineStyle="UNSPECIFIED" width="165" height="20" x="80" y="135" horizontalAlignment="ALIGNMENT_RIGHT" value="event_compare_match"/>
     </children>
   </children>
@@ -634,7 +634,7 @@
     </styles>
   </styles>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.0/@anchors.0" end="//@children.2/@anchors.1">
-    <properties key="uri" value="http://resources/4.1.12/app/PWM/0/http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_global/http://resources/4.1.12/app/PWM/0/vs_pwm_ccu4_cc4_slice_global"/>
+    <properties key="uri" value="http://resources/4.1.12/app/PWM/1/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_global/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_global"/>
     <graphicsAlgorithm xsi:type="al:Polyline" background="//@colors.5" foreground="//@colors.5" lineStyle="UNSPECIFIED" style="//@styles.0/@styles.3"/>
     <connectionDecorators visible="true" locationRelative="true" location="1.0">
       <graphicsAlgorithm xsi:type="al:Polyline" background="//@colors.5" foreground="//@colors.5" lineStyle="UNSPECIFIED" style="//@styles.0/@styles.3">
@@ -647,7 +647,7 @@
     <bendpoints x="300" y="361"/>
   </connections>
   <connections xsi:type="pi:FreeFormConnection" visible="true" active="true" start="//@children.0/@anchors.0" end="//@children.3/@anchors.1">
-    <properties key="uri" value="http://resources/4.1.12/app/PWM/1/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_global/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_global"/>
+    <properties key="uri" value="http://resources/4.1.12/app/PWM/2/http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_global/http://resources/4.1.12/app/PWM/2/vs_pwm_ccu4_cc4_slice_global"/>
     <graphicsAlgorithm xsi:type="al:Polyline" background="//@colors.5" foreground="//@colors.5" lineStyle="UNSPECIFIED" style="//@styles.0/@styles.3"/>
     <connectionDecorators visible="true" locationRelative="true" location="1.0">
       <graphicsAlgorithm xsi:type="al:Polyline" background="//@colors.5" foreground="//@colors.5" lineStyle="UNSPECIFIED" style="//@styles.0/@styles.3">

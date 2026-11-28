@@ -18,14 +18,14 @@
     <downwardMapList xsi:type="ResourceModel:App" href="../../GLOBAL_CCU4/v4_1_14/GLOBAL_CCU4_0.app#/"/>
   </requiredApps>
   <hwResources name="CC8 Slice" URI="http://resources/4.1.12/app/PWM/1/hwres_ccu8_cc8_slice" resourceGroupUri="" required="false" mResGrpUri="peripheral/ccu8/*/cc8/*"/>
-  <hwResources name="CC4 Slice" URI="http://resources/4.1.12/app/PWM/1/hwres_ccu4_cc4_slice" resourceGroupUri="peripheral/ccu4/*/cc4/*" mResGrpUri="peripheral/ccu4/*/cc4/*">
+  <hwResources name="CC4 Slice" URI="http://resources/4.1.12/app/PWM/1/hwres_ccu4_cc4_slice" resourceGroupUri="peripheral/ccu4/0/cc4/0" constraintType="GLOBAL_RESOURCE" mResGrpUri="peripheral/ccu4/*/cc4/*">
     <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/ccu40/ccu40_0.dd#//@provided.16"/>
   </hwResources>
   <hwResources name="PWM Output Pin" URI="http://resources/4.1.12/app/PWM/1/hwres_port_pad_pwm_out" resourceGroupUri="port/p/*/pad/*" mResGrpUri="port/p/*/pad/*">
-    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/port0/port0_0.dd#//@provided.6"/>
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/port0/port0_0.dd#//@provided.10"/>
   </hwResources>
-  <hwResources name="PWM Output Pin" URI="http://resources/4.1.12/app/PWM/1/__pin_hwres_port_pad_pwm_out" resourceGroupUri="devicepackage/0/35" constraintType="GLOBAL_RESOURCE" mResGrpUri="devicepackage/0/*">
-    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/DEVICEPACKAGE/DEVICEPACKAGE_0.dd#//@provided.3"/>
+  <hwResources name="PWM Output Pin" URI="http://resources/4.1.12/app/PWM/1/__pin_hwres_port_pad_pwm_out" resourceGroupUri="devicepackage/0/34" constraintType="GLOBAL_RESOURCE" mResGrpUri="devicepackage/0/*">
+    <downwardMapList xsi:type="ResourceModel:ResourceGroup" href="../../../HW_RESOURCES/DEVICEPACKAGE/DEVICEPACKAGE_0.dd#//@provided.5"/>
   </hwResources>
   <connections URI="http://resources/4.1.12/app/PWM/1/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_global/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu8_cc8_slice_global" systemDefined="true" targetSignal="global_signal" required="false" targetVirtualSignal="//@virtualSignals.0" containingProxySignal="true"/>
   <connections URI="http://resources/4.1.12/app/PWM/1/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_global/http://resources/4.1.12/app/PWM/1/vs_pwm_ccu4_cc4_slice_global" systemDefined="true" sourceSignal="ccu4_global" targetSignal="global_signal" targetVirtualSignal="//@virtualSignals.5" proxySrcVirtualSignalUri="http://resources/4.1.14/app/GLOBAL_CCU4/0/vs_global_ccu4_globalsignal" containingProxySignal="true">

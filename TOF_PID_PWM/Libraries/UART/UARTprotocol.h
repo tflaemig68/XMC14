@@ -10,7 +10,7 @@
 /** @brief Obere Grenze fuer empfangene Sollwerte. */
 #define UART_SETPOINT_MAX_MM 300
 /** @brief Startwert nach Reset, nur im RAM gespeichert. */
-#define UART_SETPOINT_DEFAULT_MM 300
+#define UART_SETPOINT_DEFAULT_MM 200
 /** @brief Laenge des Parameterbefehls inklusive Header und CRC. */
 #define UARTPROTO_COMMAND_SIZE 13U
 /** @brief Gemeinsam uebernommene Parameter; keine rohe Struktur uebertragen! */

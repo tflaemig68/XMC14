@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="ASCII"?>
 <ResourceModel:Peripheral xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ResourceModel="http://www.infineon.com/Davex/Resource.ecore" URI="http://resources/14.0.1/peripheral/ccu4/0" description="Capture Compare Unit 4 - Unit 0" baseAddress="0x48040000">
   <provided xsi:type="ResourceModel:ResourceGroup" name="1" URI="http://resources/14.0.1/peripheral/ccu4/0/cc4/1">
-    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM/v4_1_12/PWM_0.app#//@hwResources.1"/>
+    <upwardMapList xsi:type="ResourceModel:HWResource" href="../../APPS/PWM/v4_1_12/PWM_2.app#//@hwResources.1"/>
     <resourcesList name="stc" requiredResourceUri="http://resources/14.0.1/peripheral/ccu4/0/cc41_stc"/>
     <resourcesList name="c0v" requiredResourceUri="http://resources/14.0.1/peripheral/ccu4/0/cc41_c0v"/>
     <resourcesList name="c1v" requiredResourceUri="http://resources/14.0.1/peripheral/ccu4/0/cc41_c1v"/>

@@ -85,66 +85,6 @@
 /*
  * CCU4 Compare mode configuration
  */
-const XMC_CCU4_SLICE_COMPARE_CONFIG_t MyLED1_compare_config =
-{
-  .timer_mode 		   = (uint32_t) XMC_CCU4_SLICE_TIMER_COUNT_MODE_EA,
-  .monoshot   		   = (uint32_t) false,
-  .shadow_xfer_clear   = (uint32_t) 0,
-  .dither_timer_period = (uint32_t) 0,	
-  .dither_duty_cycle   = (uint32_t) 0,
-  .prescaler_mode	   = (uint32_t) XMC_CCU4_SLICE_PRESCALER_MODE_NORMAL,
-  .mcm_enable		   = (uint32_t) 0,
-  .prescaler_initval   = (uint32_t) 11,
-  .float_limit		   = (uint32_t) 0,
-  .dither_limit		   = (uint32_t) 0,
-  .passive_level 	   = (uint32_t) XMC_CCU4_SLICE_OUTPUT_PASSIVE_LEVEL_LOW,
-  .timer_concatenation = (uint32_t) 0
-};
-
-/*
- * GPIO Related configuration for PWM output 
- */
-const XMC_GPIO_CONFIG_t  MyLED1_gpio_out_config	= 
-{
-  .mode                = XMC_GPIO_MODE_OUTPUT_PUSH_PULL_ALT4,
-  .input_hysteresis    = XMC_GPIO_INPUT_HYSTERESIS_STANDARD,
-  .output_level        = XMC_GPIO_OUTPUT_LEVEL_LOW,
-};
-
-/*
- * APP Handle for the PWM
- */
-PWM_t MyLED1 =
-{
-  .global_ccu4_handle             = (GLOBAL_CCU4_t*)&GLOBAL_CCU4_0,
-  .ccu4_kernel_ptr                = (XMC_CCU4_MODULE_t*) CCU40_BASE,
-  .ccu4_slice_ptr                 = (XMC_CCU4_SLICE_t*)  CCU40_CC41,
-  .ccu4_slice_config_ptr          = &MyLED1_compare_config,
-  .gpio_out_port                  = XMC_GPIO_PORT0,
-  .gpio_out_config                = &MyLED1_gpio_out_config,
-  .compare_value                  = 23437U,
-  .period_value                   = 46874U,
-  .duty_cycle                     = 5000U,
-  .shadow_mask                    = (uint32_t)((uint32_t)XMC_CCU4_SHADOW_TRANSFER_SLICE_1 | 
-                                               (uint32_t)XMC_CCU4_SHADOW_TRANSFER_PRESCALER_SLICE_1),
-  .timer_type                     = PWM_TIMER_SLICE_CCU4,
-  .state                          = PWM_STATUS_UNINITIALIZED,
-  .ccu4_slice_period_match_node   = XMC_CCU4_SLICE_SR_ID_0,
-  .ccu4_slice_compare_match_node  = XMC_CCU4_SLICE_SR_ID_0,
-  .gpio_out_pin                   = (uint8_t) 7,
-  .kernel_number		          = (uint8_t) 0U,
-  .slice_number                   = (uint8_t) 1U,
-  .start_control                  = true,
-  .period_match_enable            = false,
-  .compare_match_enable           = false,
-};
-
-/********************************************************************************************************/
-
-
-/*
- * CCU4 Compare mode configuration
- */
 const XMC_CCU4_SLICE_COMPARE_CONFIG_t PWM_FAN_compare_config =
 {
   .timer_mode 		   = (uint32_t) XMC_CCU4_SLICE_TIMER_COUNT_MODE_EA,
@@ -154,7 +94,7 @@ const XMC_CCU4_SLICE_COMPARE_CONFIG_t PWM_FAN_compare_config =
   .dither_duty_cycle   = (uint32_t) 0,
   .prescaler_mode	   = (uint32_t) XMC_CCU4_SLICE_PRESCALER_MODE_NORMAL,
   .mcm_enable		   = (uint32_t) 0,
-  .prescaler_initval   = (uint32_t) 11,
+  .prescaler_initval   = (uint32_t) 3,
   .float_limit		   = (uint32_t) 0,
   .dither_limit		   = (uint32_t) 0,
   .passive_level 	   = (uint32_t) XMC_CCU4_SLICE_OUTPUT_PASSIVE_LEVEL_LOW,
@@ -182,18 +122,78 @@ PWM_t PWM_FAN =
   .ccu4_slice_config_ptr          = &PWM_FAN_compare_config,
   .gpio_out_port                  = XMC_GPIO_PORT0,
   .gpio_out_config                = &PWM_FAN_gpio_out_config,
-  .compare_value                  = 46875U,
-  .period_value                   = 46874U,
-  .duty_cycle                     = 0U,
+  .compare_value                  = 53999U,
+  .period_value                   = 59999U,
+  .duty_cycle                     = 1000U,
   .shadow_mask                    = (uint32_t)((uint32_t)XMC_CCU4_SHADOW_TRANSFER_SLICE_0 | 
                                                (uint32_t)XMC_CCU4_SHADOW_TRANSFER_PRESCALER_SLICE_0),
   .timer_type                     = PWM_TIMER_SLICE_CCU4,
   .state                          = PWM_STATUS_UNINITIALIZED,
   .ccu4_slice_period_match_node   = XMC_CCU4_SLICE_SR_ID_0,
   .ccu4_slice_compare_match_node  = XMC_CCU4_SLICE_SR_ID_0,
-  .gpio_out_pin                   = (uint8_t) 6,
+  .gpio_out_pin                   = (uint8_t) 5,
   .kernel_number		          = (uint8_t) 0U,
   .slice_number                   = (uint8_t) 0U,
+  .start_control                  = true,
+  .period_match_enable            = false,
+  .compare_match_enable           = false,
+};
+
+/********************************************************************************************************/
+
+
+/*
+ * CCU4 Compare mode configuration
+ */
+const XMC_CCU4_SLICE_COMPARE_CONFIG_t PWM_LED1_compare_config =
+{
+  .timer_mode 		   = (uint32_t) XMC_CCU4_SLICE_TIMER_COUNT_MODE_EA,
+  .monoshot   		   = (uint32_t) false,
+  .shadow_xfer_clear   = (uint32_t) 0,
+  .dither_timer_period = (uint32_t) 0,	
+  .dither_duty_cycle   = (uint32_t) 0,
+  .prescaler_mode	   = (uint32_t) XMC_CCU4_SLICE_PRESCALER_MODE_NORMAL,
+  .mcm_enable		   = (uint32_t) 0,
+  .prescaler_initval   = (uint32_t) 3,
+  .float_limit		   = (uint32_t) 0,
+  .dither_limit		   = (uint32_t) 0,
+  .passive_level 	   = (uint32_t) XMC_CCU4_SLICE_OUTPUT_PASSIVE_LEVEL_LOW,
+  .timer_concatenation = (uint32_t) 0
+};
+
+/*
+ * GPIO Related configuration for PWM output 
+ */
+const XMC_GPIO_CONFIG_t  PWM_LED1_gpio_out_config	= 
+{
+  .mode                = XMC_GPIO_MODE_OUTPUT_PUSH_PULL_ALT4,
+  .input_hysteresis    = XMC_GPIO_INPUT_HYSTERESIS_STANDARD,
+  .output_level        = XMC_GPIO_OUTPUT_LEVEL_LOW,
+};
+
+/*
+ * APP Handle for the PWM
+ */
+PWM_t PWM_LED1 =
+{
+  .global_ccu4_handle             = (GLOBAL_CCU4_t*)&GLOBAL_CCU4_0,
+  .ccu4_kernel_ptr                = (XMC_CCU4_MODULE_t*) CCU40_BASE,
+  .ccu4_slice_ptr                 = (XMC_CCU4_SLICE_t*)  CCU40_CC41,
+  .ccu4_slice_config_ptr          = &PWM_LED1_compare_config,
+  .gpio_out_port                  = XMC_GPIO_PORT0,
+  .gpio_out_config                = &PWM_LED1_gpio_out_config,
+  .compare_value                  = 30000U,
+  .period_value                   = 59999U,
+  .duty_cycle                     = 5000U,
+  .shadow_mask                    = (uint32_t)((uint32_t)XMC_CCU4_SHADOW_TRANSFER_SLICE_1 | 
+                                               (uint32_t)XMC_CCU4_SHADOW_TRANSFER_PRESCALER_SLICE_1),
+  .timer_type                     = PWM_TIMER_SLICE_CCU4,
+  .state                          = PWM_STATUS_UNINITIALIZED,
+  .ccu4_slice_period_match_node   = XMC_CCU4_SLICE_SR_ID_0,
+  .ccu4_slice_compare_match_node  = XMC_CCU4_SLICE_SR_ID_0,
+  .gpio_out_pin                   = (uint8_t) 7,
+  .kernel_number		          = (uint8_t) 0U,
+  .slice_number                   = (uint8_t) 1U,
   .start_control                  = true,
   .period_match_enable            = false,
   .compare_match_enable           = false,

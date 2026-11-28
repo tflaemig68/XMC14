@@ -74,13 +74,13 @@ __WEAK DAVE_STATUS_t DAVE_Init(void)
 
   if (init_status == DAVE_STATUS_SUCCESS)
   {
-	 /**  Initialization of PWM APP instance MyLED1 */
-	 init_status = (DAVE_STATUS_t)PWM_Init(&MyLED1); 
+	 /**  Initialization of PWM APP instance PWM_FAN */
+	 init_status = (DAVE_STATUS_t)PWM_Init(&PWM_FAN); 
    } 
   if (init_status == DAVE_STATUS_SUCCESS)
   {
-	 /**  Initialization of PWM APP instance PWM_FAN */
-	 init_status = (DAVE_STATUS_t)PWM_Init(&PWM_FAN); 
+	 /**  Initialization of PWM APP instance PWM_LED1 */
+	 init_status = (DAVE_STATUS_t)PWM_Init(&PWM_LED1); 
    }  
   return init_status;
 } /**  End of function DAVE_Init */

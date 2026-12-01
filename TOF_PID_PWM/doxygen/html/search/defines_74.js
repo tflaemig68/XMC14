@@ -3,6 +3,7 @@ var searchData=
   ['tof_5fcan_5finvalid_5fmm',['TOF_CAN_INVALID_MM',['../main_8c.html#a6251c5fdd8c5fa30b9bfe744a0bd0288',1,'main.c']]],
   ['tof_5fcan_5fperiod_5fms',['TOF_CAN_PERIOD_MS',['../main_8c.html#a013fca36080becfd6b8b4c1c05462733',1,'main.c']]],
   ['tof_5fcan_5ftx_5fbase_5fid',['TOF_CAN_TX_BASE_ID',['../main_8c.html#a2b5bfed5342abbd3304af58a766589f2',1,'main.c']]],
+  ['tof_5fiir_5fweight',['TOF_IIR_WEIGHT',['../main_8c.html#abc3a7dc31b3cb049f7091bdceb69cba7',1,'main.c']]],
   ['tof_5fmean_5fwindow_5fsize',['TOF_MEAN_WINDOW_SIZE',['../main_8c.html#a1c7358a9915f7431df9a42bb250c2cf6',1,'main.c']]],
   ['tof_5fprofile',['TOF_PROFILE',['../main_8c.html#a696110b28f7e1c4567a2b9421cf10441',1,'main.c']]],
   ['tof_5frange_5fsequence_5fstep_5fdss',['TOF_RANGE_SEQUENCE_STEP_DSS',['../i2c_t_o_f_8h.html#a5b6197d9471622e5e1a77911be7f2f21',1,'i2cTOF.h']]],
@@ -88,5 +89,6 @@ var searchData=
   ['tof_5freg_5fvhv_5fconfig_5fpad_5fscl_5fsda_5fextsup_5fhv',['TOF_REG_VHV_CONFIG_PAD_SCL_SDA_EXTSUP_HV',['../i2c_t_o_f_8h.html#aae87b277381a788035b860ff656ef80e',1,'i2cTOF.h']]],
   ['tof_5fscope_5flimit_5fmm',['TOF_SCOPE_LIMIT_MM',['../main_8c.html#a1000b4cb74dd640169f987f3af60cb41',1,'main.c']]],
   ['tof_5fscope_5ftolerance_5fmm',['TOF_SCOPE_TOLERANCE_MM',['../main_8c.html#a68bcb4cf58c073c467dd5782977354da',1,'main.c']]],
+  ['tof_5fuse_5fiir_5ffilter',['TOF_USE_IIR_FILTER',['../main_8c.html#a23dcbb6c8bc714dce8ac78d57e021b71',1,'main.c']]],
   ['tof_5fvl53l0x_5fexpected_5fdevice_5fid',['TOF_VL53L0X_EXPECTED_DEVICE_ID',['../i2c_t_o_f_8h.html#a3bcc9dd984d22b5f6b54d0421e95d153',1,'i2cTOF.h']]]
 ];

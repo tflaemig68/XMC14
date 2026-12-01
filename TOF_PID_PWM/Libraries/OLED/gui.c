@@ -427,7 +427,7 @@ void GUI_DrawBMP(u8 x,u8 y,u8 width, u8 height, char* BMP)
 }
 
 /**
- * @brief Liefert eine Hintergrundspalte mit Y-Achse und drei Rasterlinien.
+ * @brief Liefert eine Hintergrundspalte mit Y-Achse, Raster und ggf. Nulllinie.
  * @param[in] scope Plotgeometrie.
  * @param[in] column Relative X-Position.
  * @param[in] page Relative OLED-Seite.
@@ -442,15 +442,32 @@ static uint8_t GUI_ScopeBackground(const GUI_Scope_t *scope,
     if (page == scope->pages - 1U) { bits = 0x80U; } /* Zeitachse unten. */
     if ((column & 7U) == 0U) {
         if (page == 0U) { bits |= 1U; }
-        if (page == (bottom / 2U) / 8U) {
+        if (!scope->signed_scale && page == (bottom / 2U) / 8U) {
             bits |= (uint8_t)(1U << ((bottom / 2U) % 8U));
         }
+    }
+    /* Bei bipolarer Skala ist 0 auf demselben Pixel wie der Plotwert 0.
+     * Durchgehende Linie, auch wenn alte Messpunkte ueberschrieben werden. */
+    if (scope->signed_scale) {
+        uint8_t zero_y = (uint8_t)(bottom - bottom / 2U);
+        if (page == zero_y / 8U) { bits |= (uint8_t)(1U << (zero_y % 8U)); }
     }
     return bits;
 }
 
-bool GUI_ScopeInit(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
-                   uint8_t width, uint8_t pages, uint16_t maximum)
+/** @brief Gemeinsame Bereichspruefung und Rasterinitialisierung.
+ * @param[out] scope Zustandspuffer.
+ * @param[in] x Linke Pixelspalte.
+ * @param[in] first_page Erste OLED-Seite.
+ * @param[in] width Breite in Pixeln.
+ * @param[in] pages Hoehe in OLED-Seiten.
+ * @param[in] maximum Interne positive Skalenbreite.
+ * @param[in] signed_scale true fuer eine zusaetzliche Nulllinie.
+ * @return true bei erfolgreicher Initialisierung.
+ */
+static bool GUI_ScopeInitCommon(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
+                                uint8_t width, uint8_t pages, uint16_t maximum,
+                                bool signed_scale)
 {
     uint8_t row[OLED_WIDTH]; /* Nur beim Umschalten ein Seitenpuffer. */
     if (scope == NULL) { return false; }
@@ -465,6 +482,7 @@ bool GUI_ScopeInit(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
     scope->width = width;
     scope->pages = pages;
     scope->maximum = maximum;
+    scope->signed_scale = signed_scale;
     scope->next = 0U;
     for (uint8_t p = 0U; p < pages; ++p) {
         for (uint8_t col = 0U; col < width; ++col) {
@@ -475,6 +493,36 @@ bool GUI_ScopeInit(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
     }
     scope->ready = true;
     return true;
+}
+
+
+bool GUI_ScopeInit(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
+                   uint8_t width, uint8_t pages, uint16_t maximum)
+{
+    return GUI_ScopeInitCommon(scope, x, first_page, width, pages, maximum, false);
+}
+
+bool GUI_ScopeInitSigned(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
+                        uint8_t width, uint8_t pages, uint16_t amplitude)
+{
+    if (amplitude == 0U || amplitude > 32767U) {
+        if (scope != NULL) { scope->ready = false; }
+        return false;
+    }
+    return GUI_ScopeInitCommon(scope, x, first_page, width, pages,
+                               (uint16_t)(2U * amplitude), true);
+}
+
+void GUI_ScopePlotSigned(GUI_Scope_t *scope, int32_t value)
+{
+    int32_t amplitude;
+    if (scope == NULL || !scope->ready || !scope->signed_scale) { return; }
+    amplitude = (int32_t)(scope->maximum / 2U);
+    if (value < -amplitude) { value = -amplitude; }
+    if (value > amplitude) { value = amplitude; }
+    /* Den Bereich -20..+20 z.B. auf 0..40 verschieben. Erst begrenzen,
+     * dann addieren: Auch INT32_MIN/MAX koennen dabei nicht ueberlaufen. */
+    GUI_ScopePlot(scope, (uint16_t)(value + amplitude));
 }
 
 void GUI_ScopePlot(GUI_Scope_t *scope, uint16_t value)

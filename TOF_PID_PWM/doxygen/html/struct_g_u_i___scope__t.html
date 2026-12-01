@@ -108,14 +108,16 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 <tr class="separator:a1404b9b1303ae4b861081db27d1437d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab25f2c75d897ed52af021e50a8563a08"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_g_u_i___scope__t.html#ab25f2c75d897ed52af021e50a8563a08">maximum</a></td></tr>
 <tr class="separator:ab25f2c75d897ed52af021e50a8563a08"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af11954154b585d617a018222c7a451c0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_g_u_i___scope__t.html#af11954154b585d617a018222c7a451c0">signed_scale</a></td></tr>
+<tr class="separator:af11954154b585d617a018222c7a451c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae1014536367a46e0ce66d9c357df0cbf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="struct_g_u_i___scope__t.html#ae1014536367a46e0ce66d9c357df0cbf">ready</a></td></tr>
 <tr class="separator:ae1014536367a46e0ce66d9c357df0cbf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Ausführliche Beschreibung</h2>
 <div class="textblock"><p>Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer. </p>
-<p>Ein Aufruf von GUI_ScopePlot() entspricht einem Zeitschritt/einer Spalte. Die Zeitbasis bestimmt der Aufrufer. Nach width Werten beginnt der Strahl wieder links; alte Spalten bleiben bis zum Ueberschreiben sichtbar. Nur mit GUI_ScopeInit() initialisieren, Felder danach nicht veraendern. </p>
+<p>Ein Aufruf von GUI_ScopePlot() entspricht einem Zeitschritt/einer Spalte. Die Zeitbasis bestimmt der Aufrufer. Nach width Werten beginnt der Strahl wieder links; alte Spalten bleiben bis zum Ueberschreiben sichtbar. Mit GUI_ScopeInit() oder GUI_ScopeInitSigned() initialisieren; Felder danach nicht veraendern. Die signed-Variante zeichnet eine Nulllinie. </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00039">39</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00040">40</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 </div><h2 class="groupheader">Dokumentation der Datenelemente</h2>
 <a class="anchor" id="ad32037647ce87ac7881ca3c913b9ac56"></a>
 <div class="memitem">
@@ -128,7 +130,7 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 </div><div class="memdoc">
 <p>Erste OLED-Seite (eine Seite umfasst 8 Pixel). </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00041">41</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00042">42</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 
 </div>
 </div>
@@ -141,9 +143,9 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Oberer Y-Skalenwert; untere Grenze ist 0. </p>
+<p>Interne Skalenbreite: maximum oder 2*amplitude. </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00045">45</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00046">46</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 
 </div>
 </div>
@@ -158,7 +160,7 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 </div><div class="memdoc">
 <p>Schreibposition relativ zum linken Rand. </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00044">44</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00045">45</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 
 </div>
 </div>
@@ -173,7 +175,7 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 </div><div class="memdoc">
 <p>Hoehe in ganzen OLED-Seiten. </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00042">42</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00043">43</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 
 </div>
 </div>
@@ -188,7 +190,22 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 </div><div class="memdoc">
 <p>true nach erfolgreicher Initialisierung. </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00046">46</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00048">48</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+
+</div>
+</div>
+<a class="anchor" id="af11954154b585d617a018222c7a451c0"></a>
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool GUI_Scope_t::signed_scale</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Vorzeichenbehaftete Skala mit Nulllinie in der Mitte. </p>
+
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00047">47</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 
 </div>
 </div>
@@ -203,7 +220,7 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 </div><div class="memdoc">
 <p>Anzahl Messwerte pro Durchlauf, mindestens 2. </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00043">43</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00044">44</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 
 </div>
 </div>
@@ -218,7 +235,7 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 </div><div class="memdoc">
 <p>Linke Pixelspalte. </p>
 
-<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00040">40</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
+<p>Definiert in Zeile <a class="el" href="gui_8h_source.html#l00041">41</a> der Datei <a class="el" href="gui_8h_source.html">gui.h</a>.</p>
 
 </div>
 </div>
@@ -228,7 +245,7 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Erzeugt am Sam Nov 28 2026 15:19:23 für TOF_PID_PWM mit XMC14_2GO von &#160;<a href="http://www.doxygen.org/index.html">
+Erzeugt am Son Nov 29 2026 12:15:01 für TOF_PID_PWM mit XMC14_2GO von &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.3.1
 </small></address>

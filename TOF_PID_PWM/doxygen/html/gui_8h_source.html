@@ -119,27 +119,33 @@ var searchBox = new SearchBox("searchBox", "search",false,'Suchen');
 <div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;<span class="preprocessor">#include &lt;stdint.h&gt;</span></div>
 <div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;<span class="preprocessor">#include &lt;stdbool.h&gt;</span></div>
 <div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;</div>
-<div class="line"><a name="l00039"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html">   39</a></span>&#160;<span class="keyword">typedef</span> <span class="keyword">struct </span>{</div>
-<div class="line"><a name="l00040"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#a7ff14d5329fadc5ffc6811ef97b2d80c">   40</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#a7ff14d5329fadc5ffc6811ef97b2d80c">x</a>;          </div>
-<div class="line"><a name="l00041"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ad32037647ce87ac7881ca3c913b9ac56">   41</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#ad32037647ce87ac7881ca3c913b9ac56">first_page</a>; </div>
-<div class="line"><a name="l00042"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ade83ceac6e2874b97bf3750ef7272868">   42</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#ade83ceac6e2874b97bf3750ef7272868">pages</a>;      </div>
-<div class="line"><a name="l00043"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#aeb05aabf5189c527ffb7998ed9979e8c">   43</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#aeb05aabf5189c527ffb7998ed9979e8c">width</a>;      </div>
-<div class="line"><a name="l00044"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#a1404b9b1303ae4b861081db27d1437d2">   44</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#a1404b9b1303ae4b861081db27d1437d2">next</a>;       </div>
-<div class="line"><a name="l00045"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ab25f2c75d897ed52af021e50a8563a08">   45</a></span>&#160;    uint16_t <a class="code" href="struct_g_u_i___scope__t.html#ab25f2c75d897ed52af021e50a8563a08">maximum</a>;  </div>
-<div class="line"><a name="l00046"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ae1014536367a46e0ce66d9c357df0cbf">   46</a></span>&#160;    <span class="keywordtype">bool</span> <a class="code" href="struct_g_u_i___scope__t.html#ae1014536367a46e0ce66d9c357df0cbf">ready</a>;        </div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;} <a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a>;</div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;<span class="keywordtype">bool</span> GUI_ScopeInit(<a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a> *scope, uint8_t x, uint8_t first_page,</div>
-<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;                   uint8_t width, uint8_t pages, uint16_t maximum);</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;<span class="keywordtype">void</span> GUI_ScopePlot(<a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a> *scope, uint16_t value);</div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;<span class="preprocessor"></span></div>
+<div class="line"><a name="l00040"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html">   40</a></span>&#160;<span class="keyword">typedef</span> <span class="keyword">struct </span>{</div>
+<div class="line"><a name="l00041"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#a7ff14d5329fadc5ffc6811ef97b2d80c">   41</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#a7ff14d5329fadc5ffc6811ef97b2d80c">x</a>;          </div>
+<div class="line"><a name="l00042"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ad32037647ce87ac7881ca3c913b9ac56">   42</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#ad32037647ce87ac7881ca3c913b9ac56">first_page</a>; </div>
+<div class="line"><a name="l00043"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ade83ceac6e2874b97bf3750ef7272868">   43</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#ade83ceac6e2874b97bf3750ef7272868">pages</a>;      </div>
+<div class="line"><a name="l00044"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#aeb05aabf5189c527ffb7998ed9979e8c">   44</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#aeb05aabf5189c527ffb7998ed9979e8c">width</a>;      </div>
+<div class="line"><a name="l00045"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#a1404b9b1303ae4b861081db27d1437d2">   45</a></span>&#160;    uint8_t <a class="code" href="struct_g_u_i___scope__t.html#a1404b9b1303ae4b861081db27d1437d2">next</a>;       </div>
+<div class="line"><a name="l00046"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ab25f2c75d897ed52af021e50a8563a08">   46</a></span>&#160;    uint16_t <a class="code" href="struct_g_u_i___scope__t.html#ab25f2c75d897ed52af021e50a8563a08">maximum</a>;  </div>
+<div class="line"><a name="l00047"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#af11954154b585d617a018222c7a451c0">   47</a></span>&#160;    <span class="keywordtype">bool</span> <a class="code" href="struct_g_u_i___scope__t.html#af11954154b585d617a018222c7a451c0">signed_scale</a>; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="code" href="struct_g_u_i___scope__t.html#ae1014536367a46e0ce66d9c357df0cbf">   48</a></span>&#160;    <span class="keywordtype">bool</span> <a class="code" href="struct_g_u_i___scope__t.html#ae1014536367a46e0ce66d9c357df0cbf">ready</a>;        </div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;} <a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;<span class="keywordtype">bool</span> GUI_ScopeInit(<a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a> *scope, uint8_t x, uint8_t first_page,</div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;                   uint8_t width, uint8_t pages, uint16_t maximum);</div>
+<div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160;</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;<span class="keywordtype">void</span> GUI_ScopePlot(<a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a> *scope, uint16_t value);</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;</div>
+<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;<span class="keywordtype">bool</span> GUI_ScopeInitSigned(<a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a> *scope, uint8_t x, uint8_t first_page,</div>
+<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160;                        uint8_t width, uint8_t pages, uint16_t amplitude);</div>
+<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;</div>
+<div class="line"><a name="l00106"></a><span class="lineno">  106</span>&#160;<span class="keywordtype">void</span> GUI_ScopePlotSigned(<a class="code" href="struct_g_u_i___scope__t.html" title="Zustand eines einkanaligen OLED-Oszilloskops ohne Bildpuffer.">GUI_Scope_t</a> *scope, int32_t value);</div>
+<div class="line"><a name="l00107"></a><span class="lineno">  107</span>&#160;</div>
+<div class="line"><a name="l00108"></a><span class="lineno">  108</span>&#160;<span class="preprocessor">#endif</span></div>
+<div class="line"><a name="l00109"></a><span class="lineno">  109</span>&#160;<span class="preprocessor"></span></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Erzeugt am Sam Nov 28 2026 15:19:22 für TOF_PID_PWM mit XMC14_2GO von &#160;<a href="http://www.doxygen.org/index.html">
+Erzeugt am Son Nov 29 2026 12:15:00 für TOF_PID_PWM mit XMC14_2GO von &#160;<a href="http://www.doxygen.org/index.html">
 <img class="footer" src="doxygen.png" alt="doxygen"/>
 </a> 1.8.3.1
 </small></address>

@@ -35,7 +35,7 @@
  * @details Wird dauerhaft in der letzten OLED-Zeile angezeigt. So laesst
  * sich beim Test pruefen, welche Firmware tatsaechlich geflasht wurde.
  */
-#define FIRMWARE_VERSION "1.1.0"
+#define FIRMWARE_VERSION "1.2.1"
 
 #include "DAVE.h"
 #include "Libraries/PID.h"
@@ -59,9 +59,9 @@
 /** @brief Aktualisierung des PWM-Ausgabewertes in Millisekunden. */
 #define PWMset_Periode_ms 50U
 /** @brief P-Startwert in Prozent/mm; am realen Aufbau abstimmen. */
-#define HEIGHT_PID_KP (0.15f)
+#define HEIGHT_PID_KP (0.1f)
 /** @brief I-Startwert in Prozent/(mm*s). */
-#define HEIGHT_PID_KI (0.002f)
+#define HEIGHT_PID_KI (0.012f)
 /** @brief D-Startwert in Prozent*s/mm; Tiefpass in PIDinit: 0,02 s. */
 #define HEIGHT_PID_KD (0.15f)
 /** @brief Maximales Alter einer gueltigen Messung in ms. */
@@ -80,8 +80,8 @@ PIDContr_t height_pid;
 /** @brief Ersatzwert bei fehlender/ungueltiger Messung; keine Entfernung. */
 #define TOF_CAN_INVALID_MM UINT16_MAX
 
-/** @brief Oberer Y-Skalenwert des Oszilloskops; keine Umschaltgrenze. */
-#define TOF_SCOPE_LIMIT_MM 300U
+/** @brief Symmetrischer Skalenendwert: Soll-Ist-Differenz von -20 bis +20 mm. */
+#define TOF_SCOPE_LIMIT_MM 20U
 /** @brief Maximale Soll-Ist-Abweichung fuer die Oszilloskopansicht, inklusiv. */
 #define TOF_SCOPE_TOLERANCE_MM 20
 /** @brief Zustand des laufenden OLED-Plots; keine gespeicherte Messwertliste. */
@@ -89,8 +89,33 @@ static GUI_Scope_t tof_scope;
 /** @brief Sperrt Textausgaben, solange die Grafik den Bildschirm nutzt. */
 static bool scope_active = false;
 
+/** @brief Filterauswahl: 1 = IIR, 0 = bisheriger gleitender Mittelwert.
+ * @details Nach einer Aenderung neu kompilieren und flashen. Die Auswahl
+ * gilt gemeinsam fuer PID, OLED, Oszilloskop sowie UART-/CAN-Istwert.
+ */
+#ifndef TOF_USE_IIR_FILTER
+#define TOF_USE_IIR_FILTER 1U
+#endif
+/** @brief Gewicht des aktuellen Wertes als Anteil von 256 (1..256).
+ * @details alpha = TOF_IIR_WEIGHT / 256. Beispiel: Startwert 64 = 25 % neuer Messwert,
+ * 75 % bisheriger Mittelwert. 128 = 50 %, 256 = ungefilterter aktueller Wert.
+ * Kleinere Werte glaetten staerker, verzoegern aber die Messwertreaktion.
+ * Die Gewichtung gilt je neuer TOF-Messung, nicht je 50-ms-Regelschritt.
+ */
+#ifndef TOF_IIR_WEIGHT
+#define TOF_IIR_WEIGHT 48U
+#endif
+#if (TOF_USE_IIR_FILTER != 0U) && (TOF_USE_IIR_FILTER != 1U)
+#error "TOF_USE_IIR_FILTER muss 0 oder 1 sein"
+#endif
+#if (TOF_IIR_WEIGHT < 1U) || (TOF_IIR_WEIGHT > 256U)
+#error "TOF_IIR_WEIGHT muss zwischen 1 und 256 liegen"
+#endif
+
 /** @brief Anzahl gueltiger Messwerte im gleitenden Mittelwert. */
-#define TOF_MEAN_WINDOW_SIZE 4U
+#ifndef TOF_MEAN_WINDOW_SIZE
+#define TOF_MEAN_WINDOW_SIZE 1U
+#endif
 
 /* Die Summe passt bei maximal 65535 Werten vom Typ uint16_t in uint32_t. */
 #if (TOF_MEAN_WINDOW_SIZE < 1U) || (TOF_MEAN_WINDOW_SIZE > 65535U)
@@ -369,6 +394,70 @@ static uint16_t TOF_MovingAverage(uint16_t distance_mm)
 }
 
 /**
+ * @brief Glaettet neue TOF-Messungen mit einem IIR-Tiefpass erster Ordnung.
+ * @param distance_mm Neuer Abstand in mm; Fehlerwerte werden nicht integriert.
+ * @return Gerundeter Filterwert in mm oder TOF_VL53L0X_OUT_OF_RANGE bei Fehler.
+ * @details y_neu = alpha*x_neu + (1-alpha)*y_alt, gleichbedeutend mit
+ * y_neu = y_alt + alpha*(x_neu-y_alt). alpha = TOF_IIR_WEIGHT/256.
+ * Der erste gueltige Wert startet ohne Einschwingen von einem Nullwert aus.
+ * Ungueltige Messungen halten den Verlauf, melden aber einen Fehler zurueck.
+ *
+ * Fuer den XMC ohne FPU wird y intern mit 16 Nachkommabits gespeichert
+ * (Q16). Erst die Rueckgabe wird auf ganze mm gerundet. Dadurch gehen kleine
+ * Aenderungen nicht durch wiederholtes Runden des gespeicherten Wertes verloren.
+ * Fuer beide Aenderungsrichtungen wird ein positiver Abstand delta berechnet;
+ * so kann auch der volle uint16_t-Bereich keinen signed-Ueberlauf ausloesen.
+ * delta*Gewicht/256 wird in Ganzzahl- und Restanteil zerlegt, damit kein
+ * 64-Bit-Produkt noetig ist. Division durch 256 wird zu einer Bitverschiebung.
+ * Aufwand und Speicherbedarf bleiben konstant: kein Messwert-Ringpuffer.
+ * @note Genau einmal je neuer Messung aufrufen. Sollwert-/PID-Parameterwechsel
+ * setzen den Filter nicht zurueck. Mehr Glaettung bedeutet mehr Verzoegerung;
+ * die Reglerabstimmung muss das am realen Aufbau beruecksichtigen.
+ */
+static uint16_t TOF_IIRFilter(uint16_t distance_mm)
+{
+    static uint32_t mean_q16 = 0U;
+    static bool initialized = false;
+    uint32_t target_q16;
+    uint32_t delta;
+    uint32_t step;
+    if (distance_mm == TOF_VL53L0X_OUT_OF_RANGE || distance_mm == UINT16_MAX) {
+        return TOF_VL53L0X_OUT_OF_RANGE;
+    }
+    target_q16 = (uint32_t)distance_mm << 16U;
+    if (!initialized) {
+        mean_q16 = target_q16;
+        initialized = true;
+    } else {
+        delta = target_q16 >= mean_q16 ? target_q16 - mean_q16 : mean_q16 - target_q16;
+        /* Entspricht gerundetem delta*TOF_IIR_WEIGHT/256, ohne Produktueberlauf. */
+        step = (delta >> 8U) * TOF_IIR_WEIGHT +
+               (((delta & 255U) * TOF_IIR_WEIGHT + 128U) >> 8U);
+        if (target_q16 >= mean_q16) { mean_q16 += step; }
+        else { mean_q16 -= step; }
+    }
+    /* 32768 ist ein halbes mm in Q16: auf naechstes ganzes mm runden. */
+    return (uint16_t)((mean_q16 + 32768U) >> 16U);
+}
+
+/**
+ * @brief Gemeinsamer Messwertfilter, Auswahl ueber TOF_USE_IIR_FILTER.
+ * @param distance_mm Neue TOF-Messung in mm oder Fehlerkennzeichnung.
+ * @return Gefilterter Istwert fuer Regelung, Anzeige und Telemetrie.
+ * @details Der konstante Schalter laesst den Compiler die ungenutzte Variante
+ * entfernen. Beide Funktionen bleiben im Quellcode erhalten. Die bisherige
+ * Fensterlaenge TOF_MEAN_WINDOW_SIZE gilt ausschliesslich fuer den Mittelwert.
+ */
+static uint16_t TOF_FilterDistance(uint16_t distance_mm)
+{
+    if (distance_mm == TOF_VL53L0X_OUT_OF_RANGE || distance_mm == UINT16_MAX) {
+        return TOF_VL53L0X_OUT_OF_RANGE;
+    }
+    if (TOF_USE_IIR_FILTER != 0U) { return TOF_IIRFilter(distance_mm); }
+    return TOF_MovingAverage(distance_mm);
+}
+
+/**
  * @brief Timer-Callback: erhoeht jede Millisekunde den Zeitzaehler.
  * @param[in] args Von SYSTIMER uebergebene Benutzerdaten; hier unbenutzt.
  * @details Ein Callback ist eine Funktion, die von anderer Software aufgerufen
@@ -433,10 +522,10 @@ static void TOF_ShowVersion(void)
 /** @brief Prueft die Freigabe der Grafik mit dem Istwert des PID-Reglers.
  * @param[in] raw_mm Aktuelle Rohmessung; Fehlerwerte sperren die Grafik.
  * @param[in] actual_mm Geglaetteter, auch vom PID verwendeter Istwert.
- * @return true bei gueltigem Sensor/Sollwert und |Soll-Ist| <= 10 mm.
- * @details Die alte Bedingung Rohabstand < 300 mm entfaellt. Bei CAN als
- * Quelle muss zuerst ein eigener gueltiger Sollwert vorliegen. Kein Latch:
- * Bei mehr als 10 mm Abweichung wird wieder die Textansicht angezeigt.
+ * @return true bei gueltigem Sensor/Sollwert und |Soll-Ist| <= 20 mm.
+ * @details Bei CAN als Quelle muss zuerst ein eigener gueltiger Sollwert vorliegen. Kein Latch:
+ * Es wird zur Ist  - sollwert berechnet, damit die OLED Grafik anschaulich zur Lage, d.h. kleinere Ist_position liegt unterhalb der SollLinie
+ * Bei mehr als 20 mm Abweichung wird wieder die Textansicht angezeigt.
  */
 static bool TOF_ShouldShowScope(uint16_t raw_mm, uint16_t actual_mm)
 {
@@ -445,7 +534,7 @@ static bool TOF_ShouldShowScope(uint16_t raw_mm, uint16_t actual_mm)
         actual_mm == TOF_VL53L0X_OUT_OF_RANGE || TOF_Setpoint_mm < 0 ||
         TOF_Setpoint_mm > UART_SETPOINT_MAX_MM ||
         (UART_Setpoint_mm == 0 && !can_setpoint_valid)) { return false; }
-    difference = (int32_t)TOF_Setpoint_mm - (int32_t)actual_mm;
+    difference = (int32_t)actual_mm -(int32_t)TOF_Setpoint_mm;
     return difference >= -TOF_SCOPE_TOLERANCE_MM && difference <= TOF_SCOPE_TOLERANCE_MM;
 }
 
@@ -460,12 +549,14 @@ static void TOF_ClearContent(void)
 }
 
 /**
- * @brief Schaltet die Ansicht um und zeichnet genau eine neue TOF-Messung.
+ * @brief Schaltet die Ansicht um und zeichnet Sollwert minus Istwert in mm.
  * @param[in] raw_mm Ungefilterter Abstand in mm; Ersatzwert beendet die Grafik.
  * @param[in] actual_mm Geglaetteter Istwert fuer den Soll-Ist-Vergleich.
- * @details Grafik nur bei |Soll-Ist| <= 10 mm und gueltigen Daten.
- * Sonst normale Textanzeige. Der Plot selbst zeigt weiterhin Rohmessungen
- * auf der Skala 0..300 mm; die Firmwareversion steht dauerhaft auf Seite 7.
+ * @details Grafik bei |Soll-Ist| <= 20 mm und gueltigen Daten, sonst Text.
+ * Der Plot zeigt dieselbe Differenz wie der PID: Sollwert minus geglaetteter
+ * Istwert. Positiv bedeutet Isthoehe zu klein, negativ bedeutet zu gross.
+ * Feste Skala -20..+20 mm, 0 auf der mittigen Nulllinie. Die Firmwareversion
+ * steht dauerhaft auf Seite 7. Der Rohwert dient nur der Gueltigkeitspruefung.
  * Ein Pixel pro Messung, nominal 35 ms im Standardprofil (keine Echtzeitgarantie).
  * Ein kompletter Umlauf umfasst 128 Messungen, nominal etwa 4,48 Sekunden.
  * Titel belegt Seiten 0/1; Plot Seiten 2..6 (128 x 40 Pixel), Fusszeile Seite 7.
@@ -480,15 +571,20 @@ static void TOF_UpdateScope(uint16_t raw_mm, uint16_t actual_mm)
         TOF_ClearContent();
         TOF_ShowVersion();
         if (want_scope) {
-            scope_active = GUI_ScopeInit(&tof_scope, 0U, 2U,
+            scope_active = GUI_ScopeInitSigned(&tof_scope, 0U, 2U,
                                          OLED_WIDTH, 5U, TOF_SCOPE_LIMIT_MM);
-            snprintf(title, sizeof(title), "t:%ums y:%u", (unsigned int)(TOF_Sensor_1.Ranging_Profile_time + 5U), (unsigned int)TOF_SCOPE_LIMIT_MM);
+            snprintf(title, sizeof(title), "e:+/-%umm", (unsigned int)TOF_SCOPE_LIMIT_MM);
             GUI_ShowString(42U, 7U, title, 8U, 1U);
         } else {
             scope_active = false;
         }
     }
-    if (scope_active) { GUI_ScopePlot(&tof_scope, raw_mm); }
+    if (scope_active) {
+        /* Vorzeichenbehaftet rechnen: Ein zu grosser Istwert muss eine
+         * negative Differenz ergeben, statt als uint16_t ueberzulaufen. */
+        int32_t difference_mm =  (int32_t)actual_mm - (int32_t)TOF_Setpoint_mm;
+        GUI_ScopePlotSigned(&tof_scope, difference_mm);
+    }
 }
 
 /**
@@ -526,7 +622,8 @@ int main(void)
     bool uart_ready;
     bool can_ready;
     CANLIB_TxResult_t can_result = CANLIB_TX_ERROR;
-    /* Gemeinsamer Mittelwert fuer Distanzanzeige und PWM-Sollwert.
+    /* Gemeinsamer gefilterter Istwert fuer PID, Anzeige, Oszi und Telemetrie.
+     * Das #define TOF_USE_IIR_FILTER waehlt IIR oder gleitenden Mittelwert.
      * distanceFromTOF bleibt der ungefilterte Sensorwert. */
     uint16_t distance_mean_mm = TOF_VL53L0X_OUT_OF_RANGE;
     /* Tastgrad in ganzen Prozent (0 bis 100), zugleich Wert der Prozentanzeige.
@@ -630,8 +727,8 @@ int main(void)
                 TOF_UpdateScope(TOF_VL53L0X_OUT_OF_RANGE, TOF_VL53L0X_OUT_OF_RANGE);
                 show_status("TOF Lesefehler   ");
             } else {
-                /* Jede neue Messung genau einmal in die Mittelwertbildung geben. */
-                distance_mean_mm = TOF_MovingAverage(TOF_Sensor_1.distanceFromTOF);
+                /* Jede neue Messung genau einmal an den ausgewaehlten Filter geben. */
+                distance_mean_mm = TOF_FilterDistance(TOF_Sensor_1.distanceFromTOF);
                 if (distance_mean_mm != TOF_VL53L0X_OUT_OF_RANGE) {
                     last_valid_measurement = SysTickCounter;
                     new_measurement = true;

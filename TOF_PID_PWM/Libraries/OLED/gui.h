@@ -34,7 +34,8 @@ void GUI_DrawBMP(u8 x,u8 y,u8 width, u8 height, char *BMP);
  * @details Ein Aufruf von GUI_ScopePlot() entspricht einem Zeitschritt/einer
  * Spalte. Die Zeitbasis bestimmt der Aufrufer. Nach width Werten beginnt der
  * Strahl wieder links; alte Spalten bleiben bis zum Ueberschreiben sichtbar.
- * Nur mit GUI_ScopeInit() initialisieren, Felder danach nicht veraendern.
+ * Mit GUI_ScopeInit() oder GUI_ScopeInitSigned() initialisieren; Felder
+ * danach nicht veraendern. Die signed-Variante zeichnet eine Nulllinie.
  */
 typedef struct {
     uint8_t x;          /**< Linke Pixelspalte. */
@@ -42,7 +43,8 @@ typedef struct {
     uint8_t pages;      /**< Hoehe in ganzen OLED-Seiten. */
     uint8_t width;      /**< Anzahl Messwerte pro Durchlauf, mindestens 2. */
     uint8_t next;       /**< Schreibposition relativ zum linken Rand. */
-    uint16_t maximum;  /**< Oberer Y-Skalenwert; untere Grenze ist 0. */
+    uint16_t maximum;  /**< Interne Skalenbreite: maximum oder 2*amplitude. */
+    bool signed_scale; /**< Vorzeichenbehaftete Skala mit Nulllinie in der Mitte. */
     bool ready;        /**< true nach erfolgreicher Initialisierung. */
 } GUI_Scope_t;
 
@@ -75,6 +77,33 @@ bool GUI_ScopeInit(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
  * Funktion nicht. Regelmaessige Aufrufe ergeben eine gleichmaessige Zeitachse.
  */
 void GUI_ScopePlot(GUI_Scope_t *scope, uint16_t value);
+
+/**
+ * @brief Initialisiert eine symmetrische Skala mit mittiger Nulllinie.
+ * @param[out] scope Zustandspuffer; NULL wird abgewiesen.
+ * @param[in] x Linke Pixelspalte.
+ * @param[in] first_page Erste OLED-Seite.
+ * @param[in] width Plotbreite in Pixeln.
+ * @param[in] pages Plothoehe in OLED-Seiten.
+ * @param[in] amplitude Positiver Skalenendwert (1..32767), z.B. 20 fuer +/-20 mm.
+ * @return true bei Erfolg, false bei ungueltigen Grenzen ohne Displayzugriff.
+ * @details Oben liegt +amplitude, unten -amplitude. Bei gerader Pixelhoehe
+ * liegt 0 auf dem unteren der beiden mittleren Pixel. Diese Position wird
+ * auch fuer die Nulllinie verwendet: Plotpunkt und Raster stimmen ueberein.
+ */
+bool GUI_ScopeInitSigned(GUI_Scope_t *scope, uint8_t x, uint8_t first_page,
+                        uint8_t width, uint8_t pages, uint16_t amplitude);
+
+/**
+ * @brief Zeichnet einen vorzeichenbehafteten Messwert auf der symmetrischen Skala.
+ * @param[in,out] scope Mit GUI_ScopeInitSigned() initialisierter Zustand.
+ * @param[in] value Messwert, z.B. Sollwert minus Istwert in mm.
+ * @details Werte ausserhalb +/-amplitude werden am jeweiligen Rand begrenzt.
+ * Negative Werte liegen unter, positive ueber der Nulllinie. Verwendet die
+ * inkrementelle Zeichnung von GUI_ScopePlot: zwei Bytes je Seite, kein
+ * Vollbildpuffer, keine Gleitkommarechnung. Ungeeigneter Zustand bewirkt nichts.
+ */
+void GUI_ScopePlotSigned(GUI_Scope_t *scope, int32_t value);
 
 #endif
 

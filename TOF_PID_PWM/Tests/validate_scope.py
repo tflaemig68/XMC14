@@ -15,11 +15,11 @@ with tempfile.TemporaryDirectory(prefix='scope-test-') as tmp:
     output = Path(tmp)/'scope.elf'
     command = [gcc, '-mcpu=cortex-m0', '-mthumb', '-std=gnu99', '-O1',
                '-ffunction-sections', '-fdata-sections', '-nostdlib',
-               '-I', str(root), str(root/'Tests/scope_test.c'),
+               '-I', str(root), '-I', str(root/'Libraries/OLED'), str(root/'Tests/scope_test.c'),
                str(root/'Libraries/OLED/gui.c'), '-lgcc',
                '-Wl,--gc-sections,-e,scope_test,-Ttext=0x10000,-Tdata=0x20000000',
                '-o', str(output)]
-    subprocess.run(command, check=True, capture_output=True)
+    subprocess.run(command, check=True)
     cpu = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
     cpu.mem_map(0x10000, 0x20000)
     cpu.mem_map(0x20000000, 0x10000)
@@ -35,4 +35,4 @@ with tempfile.TemporaryDirectory(prefix='scope-test-') as tmp:
     assert cpu.reg_read(UC_ARM_REG_PC) == 0x2F000, 'Emulation did not finish'
     result = cpu.reg_read(UC_ARM_REG_R0)
     assert result == 0, f'Scope assertion failed at C line {result}'
-    print('PASS: bounds, scaling, clipping, cursor cleanup, wrap, offsets, transfer budget')
+    print('PASS: unsigned/signed scaling, +/-20/0 mm, zero line, extreme clipping, cursor cleanup, wrap, protected title/footer, transfer budget')
